@@ -134,7 +134,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppInfo() {
-            return "{\"name\":\"Archangel Ultra Angelic\",\"version\":\"1.1.0\",\"packageName\":\"com.topazarchangel.ultraangelic\"}";
+            return "{\"name\":\"Archangel Ultra Angelic\",\"version\":\"1.2.0\",\"packageName\":\"com.topazarchangel.ultraangelic\"}";
         }
     }
 

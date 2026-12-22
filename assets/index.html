@@ -93,6 +93,7 @@
   }
   .ai-badge.cloud { background: var(--success-soft); color: var(--success); border-color: transparent; }
   .ai-badge.offline { background: var(--gold-soft); color: var(--gold); }
+  .ai-speed { font-size: 10.5px; color: var(--text-muted); opacity: 0.85; }
   .topbar-sub {
     font-size: 11px; color: var(--text-muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -480,6 +481,33 @@
           </div>
         </div>
 
+        <div class="card" id="cloudSyncCard">
+          <div class="card-head">
+            <div class="card-title">Cloud Sync (Supabase) · Optional</div>
+            <span class="badge b-muted" id="syncBadge">Not signed in</span>
+          </div>
+          <div class="muted" style="margin-bottom:10px;">
+            The app works fully without an account. Sign in only if you want to back up and sync your chat threads, roster, tasks, and shifts to your private Supabase tables. Each account can only see its own rows.
+          </div>
+          <div id="syncSignedOut">
+            <div class="field"><label for="syncEmail">Email</label><input class="input" id="syncEmail" type="email" autocomplete="username" placeholder="you@example.com" /></div>
+            <div class="field"><label for="syncPassword">Password (at least 6 characters)</label><input class="input" id="syncPassword" type="password" autocomplete="current-password" /></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn gold" id="btnSyncSignIn">Sign In</button>
+              <button class="btn" id="btnSyncSignUp">Sign Up</button>
+            </div>
+          </div>
+          <div id="syncSignedIn" style="display:none;">
+            <div class="muted" id="syncAccount" style="margin-bottom:8px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn gold" id="btnSyncNow">Sync Now</button>
+              <button class="btn" id="btnSyncSignOut">Sign Out</button>
+            </div>
+            <div class="muted" id="syncStatus" style="margin-top:8px;"></div>
+          </div>
+          <div class="muted" id="syncMessage" style="margin-top:8px;"></div>
+        </div>
+
         <div class="card">
           <div class="card-title" style="margin-bottom:8px;">Data &amp; Backup</div>
           <div style="display:flex;flex-direction:column;gap:8px;">
@@ -492,7 +520,7 @@
         <div class="card">
           <div class="card-title" style="margin-bottom:6px;">About Archangel Ultra Angelic</div>
           <div class="muted">
-            Version 1.1.0 · Package <code>com.topazarchangel.ultraangelic</code><br/>
+            Version 1.2.0 · Package <code>com.topazarchangel.ultraangelic</code><br/>
             Built for Michael Manning (<code>topazarchangel-Michael</code>)<br/>
             Christian, Bible-centred AI Chat Bot &amp; Workforce Android App.<br/>
             Live cloud Gemini AI via Supabase Edge Function by default, with automatic offline fallback.<br/>Designed for $0 free-tier operation.
@@ -679,7 +707,32 @@
     return makeSampleState();
   }
 
+  function stampChanges() {
+    var now = Date.now();
+    function stamp(obj, content) {
+      var h = hashStr(JSON.stringify(content));
+      if (obj._h !== h) {
+        if (obj._h !== undefined || !obj.updatedAt) obj.updatedAt = now;
+        obj._h = h;
+      }
+    }
+    (state.threads || []).forEach(function (t) {
+      stamp(t, [t.title, t.mode, !!t.pinned, (t.messages || []).length]);
+      (t.messages || []).forEach(function (m) { if (!m.createdAt) m.createdAt = now; });
+    });
+    (state.members || []).forEach(function (m) { stamp(m, [m.fullName, m.roleTitle, m.status, m.skills, m.notes]); });
+    (state.tasks || []).forEach(function (t) { stamp(t, [t.title, t.description, t.assigneeId, t.priority, t.status, t.dueDate]); });
+    (state.shifts || []).forEach(function (x) { stamp(x, [x.memberId, x.shiftDate, x.startTime, x.endTime, x.status, x.clockInAt, x.clockOutAt, x.notes]); });
+  }
+
+  function hashStr(str) {
+    var h = 5381;
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return String(h);
+  }
+
   function saveState() {
+    try { stampChanges(); } catch (e) {}
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
@@ -917,6 +970,7 @@
     }
 
     if (cfg.provider === "supabase" && cfg.edgeUrl && cfg.edgeUrl.trim()) {
+      var t0 = Date.now();
       try {
         var headers = { "Content-Type": "application/json" };
         if (cfg.anonKey && cfg.anonKey.trim()) {
@@ -927,10 +981,10 @@
           method: "POST",
           headers: headers,
           body: JSON.stringify({ messages: recentMessages, mode: mode, workforceContext: wfContext })
-        }, 60000);
+        }, 25000);
         var data = null;
         try { data = await res.json(); } catch (e) { data = null; }
-        if (res.ok && data && data.reply) return { text: String(data.reply), source: "cloud" };
+        if (res.ok && data && data.reply) return { text: String(data.reply), source: "cloud", model: data.model || "", ms: Date.now() - t0 };
         return offlineResult(userText, mode, "(Offline AI — Cloud AI is unavailable right now: " + ((data && data.error) || ("HTTP " + res.status)) + ")");
       } catch (err) {
         return offlineResult(userText, mode, "(Offline AI — could not reach Cloud AI. Check your internet connection.)");
@@ -956,11 +1010,11 @@
               headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey.trim() },
               body: JSON.stringify({ system_instruction: { parts: [{ text: sysPrompt }] }, contents: contents })
             },
-            60000
+            25000
           );
           var gData = await gRes.json();
           var reply = gData && gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts && gData.candidates[0].content.parts[0] && gData.candidates[0].content.parts[0].text;
-          if (gRes.ok && reply) return { text: String(reply), source: "cloud" };
+          if (gRes.ok && reply) return { text: String(reply), source: "cloud", model: models[i], ms: 0 };
           lastErr = (gData && gData.error && gData.error.message) || ("HTTP " + gRes.status);
           if ([404, 429, 500, 503].indexOf(gRes.status) < 0) break;
         } catch (err) {
@@ -1010,7 +1064,7 @@
     } else {
       btnThreads.style.display = "none";
       topTitle.textContent = "Settings & Sync";
-      topSub.textContent = "Archangel Ultra Angelic v1.1.0";
+      topSub.textContent = "Archangel Ultra Angelic v1.2.0";
       topActions.innerHTML = "";
     }
   }
@@ -1037,6 +1091,9 @@
       var srcTag = m.role === "assistant" && m.source
         ? '<span class="ai-badge ' + (m.source === "cloud" ? "cloud" : "offline") + '">' + (m.source === "cloud" ? "Cloud AI" : "Offline AI") + "</span>"
         : "";
+      if (m.role === "assistant" && m.source === "cloud" && m.ms) {
+        srcTag += '<span class="ai-speed">' + esc((m.model ? m.model.replace("gemini-", "") + " · " : "") + (m.ms / 1000).toFixed(1) + "s") + "</span>";
+      }
       return '<div class="msg-row ' + m.role + '">' +
         '<div class="msg-bubble">' + esc(m.content) + "</div>" +
         '<div class="msg-meta"><span>' + esc(m.time || "") + "</span>" + srcTag + copyBtn + "</div>" +
@@ -1082,7 +1139,7 @@
 
     var result = await getAiReply(t, text);
     lastAiSource = result.source;
-    t.messages.push({ id: uid(), role: "assistant", mode: t.mode, time: nowTimeLabel(), content: result.text, source: result.source });
+    t.messages.push({ id: uid(), role: "assistant", mode: t.mode, time: nowTimeLabel(), content: result.text, source: result.source, model: result.model || "", ms: result.ms || 0 });
     t.updatedAt = Date.now();
     saveState();
 
@@ -1172,6 +1229,8 @@
             showToast("At least one thread is required");
             return;
           }
+          tombstone("threads", target);
+          (target.messages || []).forEach(function (mm) { tombstone("messages", mm); });
           state.threads = state.threads.filter(function (x) { return x.id !== id; });
           if (state.activeThreadId === id) state.activeThreadId = state.threads[0].id;
           saveState();
@@ -1258,6 +1317,7 @@
     });
     wrap.querySelectorAll("[data-tdel]").forEach(function (b) {
       b.onclick = function () {
+        tombstone("tasks", state.tasks.find(function (x) { return x.id === b.dataset.tdel; }));
         state.tasks = state.tasks.filter(function (x) { return x.id !== b.dataset.tdel; });
         saveState();
         renderWorkforce();
@@ -1309,6 +1369,7 @@
     });
     wrap.querySelectorAll("[data-mdel]").forEach(function (b) {
       b.onclick = function () {
+        tombstone("members", state.members.find(function (x) { return x.id === b.dataset.mdel; }));
         state.members = state.members.filter(function (x) { return x.id !== b.dataset.mdel; });
         saveState();
         renderWorkforce();
@@ -1400,6 +1461,7 @@
     });
     wrap.querySelectorAll("[data-sdel]").forEach(function (b) {
       b.onclick = function () {
+        tombstone("shifts", state.shifts.find(function (x) { return x.id === b.dataset.sdel; }));
         state.shifts = state.shifts.filter(function (x) { return x.id !== b.dataset.sdel; });
         saveState();
         renderShifts();
@@ -1411,6 +1473,7 @@
 
   function renderSettings() {
     applyTheme();
+    renderSyncCard();
     var cfg = state.aiConfig || defaultAiConfig();
     document.getElementById("aiProvider").value = cfg.provider || "offline";
     document.getElementById("cfgEdgeUrl").value = cfg.edgeUrl || "";
@@ -1714,17 +1777,26 @@
     showToast("Default Live Cloud AI restored");
   };
 
+
+  document.getElementById("btnSyncSignIn").onclick = function () { syncSignIn(); };
+  document.getElementById("btnSyncSignUp").onclick = function () { syncSignUp(); };
+  document.getElementById("btnSyncSignOut").onclick = function () { syncSignOut(); };
+  document.getElementById("btnSyncNow").onclick = function () { syncNow(); };
+
   document.getElementById("btnSettingsSummary").onclick = function () { copyText(buildWorkforceSummaryText()); };
   document.getElementById("btnExportJson").onclick = function () {
     var safeClone = Object.assign({}, state, { aiConfig: { provider: (state.aiConfig && state.aiConfig.provider) || "offline" } });
+    delete safeClone.cloudSync;
     copyText(JSON.stringify(safeClone, null, 2));
   };
   document.getElementById("btnResetSample").onclick = function () {
     var keptTheme = state.theme;
     var keptAi = state.aiConfig;
+    var keptSync = state.cloudSync;
     state = makeSampleState();
     state.theme = keptTheme;
     state.aiConfig = keptAi;
+    if (keptSync) state.cloudSync = keptSync;
     saveState();
     switchTab("workforce");
     showToast("Sample workforce data restored");
@@ -1745,6 +1817,368 @@
     }
     return false;
   };
+
+
+  /* ===================== OPTIONAL SUPABASE CLOUD SYNC (v1.2.0) ===================== */
+  var SUPABASE_PROJECT_URL = "https://fehzbzmwevuxkgvhhxvq.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rIhE3tUBOKXg7ZimmS6WaQ_LUL22JrV";
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var syncBusy = false;
+
+  function uuidv4() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    var b = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+    else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    var h = []; for (var j = 0; j < 16; j++) h.push((b[j] + 0x100).toString(16).slice(1));
+    return h.slice(0, 4).join("") + "-" + h.slice(4, 6).join("") + "-" + h.slice(6, 8).join("") + "-" + h.slice(8, 10).join("") + "-" + h.slice(10, 16).join("");
+  }
+
+  function syncMeta() {
+    if (!state.cloudSync) state.cloudSync = { session: null, ids: {}, syncedAt: {}, tombstones: {}, lastSyncAt: "", lastSyncSummary: "" };
+    var m = state.cloudSync;
+    m.ids = m.ids || {}; m.syncedAt = m.syncedAt || {}; m.tombstones = m.tombstones || {};
+    return m;
+  }
+
+  function cloudIdFor(kind, localId) {
+    if (!localId) return null;
+    if (UUID_RE.test(localId)) return localId.toLowerCase();
+    var m = syncMeta();
+    var key = kind + ":" + localId;
+    if (!m.ids[key]) m.ids[key] = uuidv4();
+    return m.ids[key];
+  }
+
+  function tombstone(kind, obj) {
+    if (!obj) return;
+    var m = syncMeta();
+    if (!m.session) return; // nothing in the cloud to delete if never signed in
+    var cid = cloudIdFor(kind, obj.id);
+    m.tombstones[kind] = m.tombstones[kind] || [];
+    if (cid && m.tombstones[kind].indexOf(cid) < 0) m.tombstones[kind].push(cid);
+  }
+
+  function setSyncMessage(msg) {
+    var el = document.getElementById("syncMessage");
+    if (el) el.textContent = msg || "";
+  }
+
+  function renderSyncCard() {
+    var m = syncMeta();
+    var signedIn = !!(m.session && m.session.access_token);
+    document.getElementById("syncSignedOut").style.display = signedIn ? "none" : "block";
+    document.getElementById("syncSignedIn").style.display = signedIn ? "block" : "none";
+    var badge = document.getElementById("syncBadge");
+    badge.textContent = signedIn ? "Signed in" : "Not signed in";
+    badge.className = "badge " + (signedIn ? "b-green" : "b-muted");
+    if (signedIn) {
+      document.getElementById("syncAccount").textContent = "Signed in as " + (m.session.email || "your account");
+      document.getElementById("syncStatus").textContent = m.lastSyncAt
+        ? "Last sync: " + new Date(m.lastSyncAt).toLocaleString() + (m.lastSyncSummary ? " · " + m.lastSyncSummary : "")
+        : "Not synced yet. Tap Sync Now to back up this device.";
+    }
+  }
+
+  function authHeaders(token) {
+    var h = { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY };
+    if (token) h["Authorization"] = "Bearer " + token;
+    return h;
+  }
+
+  async function authRequest(path, body) {
+    var res = await fetchWithTimeout(SUPABASE_PROJECT_URL + "/auth/v1/" + path, {
+      method: "POST", headers: authHeaders(null), body: JSON.stringify(body || {})
+    }, 25000);
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    return { ok: res.ok, status: res.status, data: data || {} };
+  }
+
+  function authErrorText(r) {
+    var d = r.data || {};
+    return d.error_description || d.msg || d.message || d.error || ("HTTP " + r.status);
+  }
+
+  function storeSession(d, email) {
+    var m = syncMeta();
+    m.session = {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token,
+      expires_at: Date.now() + (Number(d.expires_in) || 3600) * 1000,
+      user_id: d.user && d.user.id,
+      email: (d.user && d.user.email) || email || ""
+    };
+    saveState();
+  }
+
+  async function ensureFreshSession() {
+    var m = syncMeta();
+    if (!m.session || !m.session.access_token) throw new Error("Please sign in first.");
+    if (Date.now() < m.session.expires_at - 60000) return m.session;
+    var r = await authRequest("token?grant_type=refresh_token", { refresh_token: m.session.refresh_token });
+    if (!r.ok || !r.data.access_token) {
+      m.session = null; saveState(); renderSyncCard();
+      throw new Error("Your session expired. Please sign in again.");
+    }
+    storeSession(r.data, m.session.email);
+    return syncMeta().session;
+  }
+
+  async function restRequest(method, path, body, prefer) {
+    var sess = await ensureFreshSession();
+    var headers = authHeaders(sess.access_token);
+    if (prefer) headers["Prefer"] = prefer;
+    var res = await fetchWithTimeout(SUPABASE_PROJECT_URL + "/rest/v1/" + path, {
+      method: method, headers: headers, body: body ? JSON.stringify(body) : undefined
+    }, 30000);
+    var text = await res.text();
+    var data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    if (!res.ok) {
+      var msg = (data && (data.message || data.hint || data.error)) || ("HTTP " + res.status);
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function iso(ms) { return new Date(ms || Date.now()).toISOString(); }
+  function ms(v) { var t = v ? Date.parse(v) : 0; return isNaN(t) ? 0 : t; }
+
+  async function syncNow() {
+    if (syncBusy) return;
+    syncBusy = true;
+    var btn = document.getElementById("btnSyncNow");
+    if (btn) { btn.disabled = true; btn.textContent = "Syncing…"; }
+    setSyncMessage("");
+    try {
+      var sess = await ensureFreshSession();
+      var uid_ = sess.user_id;
+      var m = syncMeta();
+      stampChanges();
+
+      // Profile row (required owner reference is auth.users; harmless if it already exists)
+      try {
+        await restRequest("POST", "aua_profiles?on_conflict=id", [{ id: uid_, display_name: (sess.email || "").split("@")[0] }], "resolution=merge-duplicates,return=minimal");
+      } catch (e) {}
+
+      var pushed = 0, pulled = 0, removed = 0;
+
+      // 1) Apply local deletions in the cloud
+      var order = ["messages", "shifts", "tasks", "threads", "members"];
+      var table = { threads: "aua_chat_threads", messages: "aua_chat_messages", members: "aua_workforce_members", tasks: "aua_workforce_tasks", shifts: "aua_workforce_shifts" };
+      for (var oi = 0; oi < order.length; oi++) {
+        var k = order[oi];
+        var ids = (m.tombstones[k] || []).filter(function (x) { return UUID_RE.test(x); });
+        if (ids.length) {
+          await restRequest("DELETE", table[k] + "?id=in.(" + ids.join(",") + ")", null, "return=minimal");
+          removed += ids.length;
+        }
+        m.tombstones[k] = [];
+      }
+
+      // 2) Pull cloud rows
+      var cThreads = await restRequest("GET", "aua_chat_threads?select=*") || [];
+      var cMessages = await restRequest("GET", "aua_chat_messages?select=*&order=created_at.asc") || [];
+      var cMembers = await restRequest("GET", "aua_workforce_members?select=*") || [];
+      var cTasks = await restRequest("GET", "aua_workforce_tasks?select=*") || [];
+      var cShifts = await restRequest("GET", "aua_workforce_shifts?select=*") || [];
+
+      function indexLocal(kind, arr) {
+        var map = {};
+        arr.forEach(function (o) { map[cloudIdFor(kind, o.id)] = o; });
+        return map;
+      }
+      function cloudWins(kind, cid, localObj, cloudUpdated) {
+        var last = m.syncedAt[kind + ":" + cid] || 0;
+        var localChanged = (localObj.updatedAt || 0) > last + 1000;
+        return !localChanged && cloudUpdated > (localObj.updatedAt || 0) + 1000;
+      }
+
+      // Members
+      var lMembers = indexLocal("members", state.members);
+      cMembers.forEach(function (r) {
+        var lo = lMembers[r.id];
+        if (!lo) {
+          state.members.push({ id: r.id, fullName: r.full_name, roleTitle: r.role_title, status: r.status, skills: r.skills || "", notes: r.notes || "", updatedAt: ms(r.updated_at) });
+          pulled++;
+        } else if (cloudWins("members", r.id, lo, ms(r.updated_at))) {
+          lo.fullName = r.full_name; lo.roleTitle = r.role_title; lo.status = r.status; lo.skills = r.skills || ""; lo.notes = r.notes || ""; lo.updatedAt = ms(r.updated_at);
+          pulled++;
+        }
+      });
+      var memberLocalByCloud = {};
+      state.members.forEach(function (mm) { memberLocalByCloud[cloudIdFor("members", mm.id)] = mm.id; });
+
+      // Tasks
+      var lTasks = indexLocal("tasks", state.tasks);
+      cTasks.forEach(function (r) {
+        var lo = lTasks[r.id];
+        var assignee = r.assignee_id ? (memberLocalByCloud[r.assignee_id] || "") : "";
+        if (!lo) {
+          state.tasks.push({ id: r.id, title: r.title, description: r.description || "", assigneeId: assignee, priority: r.priority, status: r.status, dueDate: r.due_date || "", updatedAt: ms(r.updated_at) });
+          pulled++;
+        } else if (cloudWins("tasks", r.id, lo, ms(r.updated_at))) {
+          lo.title = r.title; lo.description = r.description || ""; lo.assigneeId = assignee; lo.priority = r.priority; lo.status = r.status; lo.dueDate = r.due_date || ""; lo.updatedAt = ms(r.updated_at);
+          pulled++;
+        }
+      });
+
+      // Shifts
+      var lShifts = indexLocal("shifts", state.shifts);
+      cShifts.forEach(function (r) {
+        var lo = lShifts[r.id];
+        var member = memberLocalByCloud[r.member_id] || r.member_id;
+        if (!lo) {
+          state.shifts.push({ id: r.id, memberId: member, shiftDate: r.shift_date, startTime: r.start_time, endTime: r.end_time, status: r.status, clockInAt: r.clock_in_at || "", clockOutAt: r.clock_out_at || "", notes: r.notes || "", updatedAt: ms(r.updated_at) });
+          pulled++;
+        } else if (cloudWins("shifts", r.id, lo, ms(r.updated_at))) {
+          lo.memberId = member; lo.shiftDate = r.shift_date; lo.startTime = r.start_time; lo.endTime = r.end_time; lo.status = r.status; lo.clockInAt = r.clock_in_at || ""; lo.clockOutAt = r.clock_out_at || ""; lo.notes = r.notes || ""; lo.updatedAt = ms(r.updated_at);
+          pulled++;
+        }
+      });
+
+      // Threads + messages
+      var lThreads = indexLocal("threads", state.threads);
+      cThreads.forEach(function (r) {
+        var lo = lThreads[r.id];
+        if (!lo) {
+          lo = { id: r.id, title: r.title, mode: r.mode || "general", pinned: !!r.pinned, updatedAt: ms(r.updated_at), messages: [] };
+          state.threads.push(lo);
+          lThreads[r.id] = lo;
+          pulled++;
+        } else if (cloudWins("threads", r.id, lo, ms(r.updated_at))) {
+          lo.title = r.title; lo.mode = r.mode || "general"; lo.pinned = !!r.pinned; lo.updatedAt = ms(r.updated_at);
+          pulled++;
+        }
+      });
+      var threadByCloud = {};
+      state.threads.forEach(function (t) { threadByCloud[cloudIdFor("threads", t.id)] = t; });
+      cMessages.forEach(function (r) {
+        var t = threadByCloud[r.thread_id];
+        if (!t) return;
+        var exists = (t.messages || []).some(function (mm) { return cloudIdFor("messages", mm.id) === r.id; });
+        if (!exists) {
+          t.messages = t.messages || [];
+          t.messages.push({ id: r.id, role: r.role, content: r.content, mode: t.mode, createdAt: ms(r.created_at), time: new Date(ms(r.created_at) || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+          pulled++;
+        }
+      });
+      state.threads.forEach(function (t) {
+        (t.messages || []).sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
+      });
+      if (!state.threads.some(function (t) { return t.id === state.activeThreadId; }) && state.threads.length) state.activeThreadId = state.threads[0].id;
+
+      // 3) Push local rows (upsert)
+      stampChanges();
+      var rowsMembers = state.members.map(function (x) {
+        return { id: cloudIdFor("members", x.id), owner_id: uid_, full_name: x.fullName || "Team Member", role_title: x.roleTitle || "Team Member", status: x.status || "available", skills: x.skills || "", notes: x.notes || "", updated_at: iso(x.updatedAt) };
+      });
+      var memberCloudByLocal = {};
+      state.members.forEach(function (x) { memberCloudByLocal[x.id] = cloudIdFor("members", x.id); });
+      if (rowsMembers.length) { await restRequest("POST", "aua_workforce_members?on_conflict=id", rowsMembers, "resolution=merge-duplicates,return=minimal"); pushed += rowsMembers.length; }
+
+      var rowsTasks = state.tasks.map(function (x) {
+        return { id: cloudIdFor("tasks", x.id), owner_id: uid_, assignee_id: x.assigneeId && memberCloudByLocal[x.assigneeId] ? memberCloudByLocal[x.assigneeId] : null, title: x.title || "Task", description: x.description || "", priority: x.priority || "medium", status: x.status || "queued", due_date: x.dueDate || null, updated_at: iso(x.updatedAt) };
+      });
+      if (rowsTasks.length) { await restRequest("POST", "aua_workforce_tasks?on_conflict=id", rowsTasks, "resolution=merge-duplicates,return=minimal"); pushed += rowsTasks.length; }
+
+      var rowsShifts = state.shifts.filter(function (x) { return memberCloudByLocal[x.memberId]; }).map(function (x) {
+        return { id: cloudIdFor("shifts", x.id), owner_id: uid_, member_id: memberCloudByLocal[x.memberId], shift_date: x.shiftDate, start_time: x.startTime, end_time: x.endTime, status: x.status || "scheduled", clock_in_at: x.clockInAt || null, clock_out_at: x.clockOutAt || null, notes: x.notes || "", updated_at: iso(x.updatedAt) };
+      });
+      if (rowsShifts.length) { await restRequest("POST", "aua_workforce_shifts?on_conflict=id", rowsShifts, "resolution=merge-duplicates,return=minimal"); pushed += rowsShifts.length; }
+
+      var rowsThreads = state.threads.map(function (t) {
+        return { id: cloudIdFor("threads", t.id), user_id: uid_, title: t.title || "New Chat", mode: t.mode || "general", pinned: !!t.pinned, updated_at: iso(t.updatedAt) };
+      });
+      if (rowsThreads.length) { await restRequest("POST", "aua_chat_threads?on_conflict=id", rowsThreads, "resolution=merge-duplicates,return=minimal"); pushed += rowsThreads.length; }
+
+      var rowsMessages = [];
+      state.threads.forEach(function (t) {
+        (t.messages || []).forEach(function (mm) {
+          rowsMessages.push({ id: cloudIdFor("messages", mm.id), thread_id: cloudIdFor("threads", t.id), user_id: uid_, role: mm.role === "assistant" ? "assistant" : "user", content: String(mm.content || ""), created_at: iso(mm.createdAt) });
+        });
+      });
+      if (rowsMessages.length) { await restRequest("POST", "aua_chat_messages?on_conflict=id", rowsMessages, "resolution=merge-duplicates,return=minimal"); pushed += rowsMessages.length; }
+
+      // 4) Remember sync time per row
+      var now = Date.now();
+      [["members", state.members], ["tasks", state.tasks], ["shifts", state.shifts], ["threads", state.threads]].forEach(function (pair) {
+        pair[1].forEach(function (o) { m.syncedAt[pair[0] + ":" + cloudIdFor(pair[0], o.id)] = now; });
+      });
+      m.lastSyncAt = new Date(now).toISOString();
+      m.lastSyncSummary = pushed + " saved to cloud · " + pulled + " updated from cloud" + (removed ? " · " + removed + " deleted" : "");
+      saveState();
+      renderSyncCard();
+      renderTopBar();
+      setSyncMessage("Sync complete.");
+      showToast("Cloud sync complete");
+    } catch (err) {
+      setSyncMessage("Sync failed: " + (err && err.message ? err.message : "unknown error"));
+      showToast("Cloud sync failed");
+    } finally {
+      syncBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Sync Now"; }
+    }
+  }
+
+  function readCredentials() {
+    var email = document.getElementById("syncEmail").value.trim();
+    var password = document.getElementById("syncPassword").value;
+    if (!email || email.indexOf("@") < 1) { setSyncMessage("Please enter a valid email address."); return null; }
+    if (!password || password.length < 6) { setSyncMessage("Password must be at least 6 characters."); return null; }
+    return { email: email, password: password };
+  }
+
+  async function syncSignIn() {
+    var c = readCredentials();
+    if (!c) return;
+    setSyncMessage("Signing in…");
+    try {
+      var r = await authRequest("token?grant_type=password", c);
+      if (!r.ok || !r.data.access_token) { setSyncMessage("Sign in failed: " + authErrorText(r)); return; }
+      storeSession(r.data, c.email);
+      document.getElementById("syncPassword").value = "";
+      renderSyncCard();
+      setSyncMessage("Signed in. Tap Sync Now to back up this device.");
+    } catch (e) {
+      setSyncMessage("Sign in failed: could not reach Supabase. Check your internet connection.");
+    }
+  }
+
+  async function syncSignUp() {
+    var c = readCredentials();
+    if (!c) return;
+    setSyncMessage("Creating account…");
+    try {
+      var r = await authRequest("signup", c);
+      if (!r.ok) { setSyncMessage("Sign up failed: " + authErrorText(r)); return; }
+      document.getElementById("syncPassword").value = "";
+      if (r.data.access_token) {
+        storeSession(r.data, c.email);
+        renderSyncCard();
+        setSyncMessage("Account created and signed in. Tap Sync Now to back up this device.");
+      } else {
+        setSyncMessage("Account created. Please check your email and tap the confirmation link, then come back and tap Sign In.");
+      }
+    } catch (e) {
+      setSyncMessage("Sign up failed: could not reach Supabase. Check your internet connection.");
+    }
+  }
+
+  async function syncSignOut() {
+    var m = syncMeta();
+    try {
+      if (m.session && m.session.access_token) {
+        await fetchWithTimeout(SUPABASE_PROJECT_URL + "/auth/v1/logout", { method: "POST", headers: authHeaders(m.session.access_token) }, 10000);
+      }
+    } catch (e) {}
+    m.session = null;
+    saveState();
+    renderSyncCard();
+    setSyncMessage("Signed out. Your data stays on this device.");
+  }
 
   window.addEventListener("online", function () { lastAiSource = null; renderTopBar(); });
   window.addEventListener("offline", function () { lastAiSource = null; renderTopBar(); });

@@ -1,8 +1,8 @@
 # Archangel Ultra Angelic
 
-**Current release: v1.1.0 — Live Cloud AI Active**
+**Current release: v1.2.0 — Fast Cloud AI + Supabase Sync**
 
-**Christian AI Chat Bot & Workforce Android App** (`com.topazarchangel.ultraangelic`, v1.1.0)
+**Christian AI Chat Bot & Workforce Android App** (`com.topazarchangel.ultraangelic`, v1.2.0)
 
 Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant with a complete on-device Workforce Hub inside a fast, lightweight Android `.apk` built for $0 free-tier operation.
 
@@ -16,9 +16,12 @@ Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant wi
   - *General Faith Chat* — Warm Christian guidance honouring God and the Heavenly Hosts
 - **Multi-Thread Conversation History**: Create, switch, search, pin, rename, and delete threads saved locally on your phone.
 - **Works Offline Right Out of the Box**: Includes a built-in Scripture, Prayer, and Workforce assistant engine so you can chat immediately after installing the APK—no API key required.
-- **Live Cloud AI by default (v1.1.0)**: The app calls the deployed Supabase Edge Function `angelic-chat`, which holds the Gemini API key server-side and returns warm, Bible-centred Gemini replies. No setup is needed after installing.
+- **Live Cloud AI by default (v1.2.0)**: The app calls the deployed Supabase Edge Function `angelic-chat`, which holds the Gemini API key server-side and returns warm, Bible-centred Gemini replies. No setup is needed after installing.
 - **Automatic offline fallback**: If the phone has no internet or the cloud service is unavailable, the built-in offline assistant answers instead. The chat header shows a **Cloud AI** or **Offline AI** badge.
 - **Settings stay editable**: Override the Edge Function URL, switch to offline-only mode, use a personal Gemini key, or restore the default Cloud AI.
+
+- **Fast Cloud AI (v1.2.0)**: The Edge Function now uses `gemini-3.1-flash-lite` with thinking disabled, so live replies usually arrive in about 1–3 seconds. Each cloud reply shows its model and response time.
+- **Optional Cloud Sync (v1.2.0)**: In **Settings -> Cloud Sync (Supabase)**, sign up or sign in with email and password, then tap **Sync Now** to back up and sync chat threads, messages, roster, tasks, and shifts with your private `aua_` tables. Row Level Security means each account only sees its own rows. The app still works fully without signing in.
 
 ### 2. Workforce Hub
 - **Live Overview Dashboard**: Real-time counts of team members on shift, queued/in-progress/completed tasks, and today's shifts.
@@ -34,7 +37,7 @@ Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant wi
 
 ## Installing the Android APK on Your Phone
 
-1. Download `Archangel-Ultra-Angelic-v1.1.0.apk` from the [GitHub Releases](https://github.com/topazarchangel-Michael/archangel-ultra-angelic/releases) page on your Android phone.
+1. Download `Archangel-Ultra-Angelic-v1.2.0.apk` from the [GitHub Releases](https://github.com/topazarchangel-Michael/archangel-ultra-angelic/releases) page on your Android phone.
 2. Tap the downloaded `.apk` file.
 3. If prompted, allow **Install from this source** for your browser or Files app.
 4. Tap **Install**, then open **Archangel Ultra Angelic**.
@@ -59,4 +62,4 @@ export KEY_PASS='<your release keystore password>'
 
 `KEY_PASS` is required (the build stops with an error if it is unset). Optional overrides: `KEYSTORE_PATH` (release keystore location, default `/workspace/android-keys/ultra-angelic-release.keystore`), `KEY_ALIAS` (default `ultraangelic`), and `ANDROID_HOME`. Never commit the password or the keystore.
 
-Requires Android SDK 35 (`aapt2`, `d8`, `zipalign`, `apksigner`) and JDK 17. Output is written to `releases/Archangel-Ultra-Angelic-v1.1.0.apk`.
+Requires Android SDK 35 (`aapt2`, `d8`, `zipalign`, `apksigner`) and JDK 17. Output is written to `releases/Archangel-Ultra-Angelic-v1.2.0.apk`.
