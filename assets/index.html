@@ -86,6 +86,13 @@
     font-weight: 700; font-size: 15px; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
   }
+  .ai-badge {
+    display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.2px; vertical-align: 1px;
+    border: 1px solid var(--border-strong);
+  }
+  .ai-badge.cloud { background: var(--success-soft); color: var(--success); border-color: transparent; }
+  .ai-badge.offline { background: var(--gold-soft); color: var(--gold); }
   .topbar-sub {
     font-size: 11px; color: var(--text-muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -435,17 +442,17 @@
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Live AI Connection (Optional)</div>
+            <div class="card-title">Live AI Connection</div>
             <span class="badge b-green" id="aiStatusBadge">Offline Ready</span>
           </div>
           <div class="muted" style="margin-bottom:10px;">
-            The built-in Bible &amp; Workforce assistant works offline with zero setup. To enable live cloud Gemini replies, connect your own Supabase Edge Function URL or personal Gemini API key (stored only on this device).
+            Live Cloud AI (Gemini via your Supabase Edge Function) is on by default and works automatically when your phone is online. If there is no internet, or the cloud service is busy, the built-in offline Bible &amp; Workforce assistant answers instead. You can change the URL or switch to offline-only mode below.
           </div>
           <div class="field">
             <label for="aiProvider">AI Engine Mode</label>
             <select class="select" id="aiProvider">
-              <option value="offline">Built-In Offline Christian &amp; Workforce Engine ($0)</option>
-              <option value="supabase">Supabase Edge Function (Recommended for Cloud)</option>
+              <option value="offline">Offline Only — Built-In Christian &amp; Workforce Engine ($0)</option>
+              <option value="supabase">Live Cloud AI — Supabase Edge Function + Gemini (Default)</option>
               <option value="gemini">Direct Gemini API Key (Local Device Only)</option>
             </select>
           </div>
@@ -468,7 +475,8 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn gold" id="btnSaveAi">Save Connection</button>
             <button class="btn" id="btnTestAi">Test Connection</button>
-            <button class="btn danger" id="btnClearKeys">Clear Keys</button>
+            <button class="btn" id="btnResetAiDefault">Use Default Cloud AI</button>
+            <button class="btn danger" id="btnClearKeys">Offline Only &amp; Clear Keys</button>
           </div>
         </div>
 
@@ -484,10 +492,10 @@
         <div class="card">
           <div class="card-title" style="margin-bottom:6px;">About Archangel Ultra Angelic</div>
           <div class="muted">
-            Version 1.0.0 · Package <code>com.topazarchangel.ultraangelic</code><br/>
+            Version 1.1.0 · Package <code>com.topazarchangel.ultraangelic</code><br/>
             Built for Michael Manning (<code>topazarchangel-Michael</code>)<br/>
             Christian, Bible-centred AI Chat Bot &amp; Workforce Android App.<br/>
-            Designed for $0 free-tier operation (Offline-first + optional Supabase &amp; Gemini Flash).
+            Live cloud Gemini AI via Supabase Edge Function by default, with automatic offline fallback.<br/>Designed for $0 free-tier operation.
           </div>
         </div>
       </div>
@@ -529,6 +537,13 @@
 <script>
 (function () {
   var STORAGE_KEY = "archangel_ultra_angelic_v1";
+  var DEFAULT_EDGE_URL = "https://fehzbzmwevuxkgvhhxvq.supabase.co/functions/v1/angelic-chat";
+  var AI_CONFIG_VERSION = 2;
+  var lastAiSource = null; // "cloud" | "offline" — engine that produced the most recent reply
+
+  function defaultAiConfig() {
+    return { provider: "supabase", edgeUrl: DEFAULT_EDGE_URL, anonKey: "", geminiKey: "", v: AI_CONFIG_VERSION };
+  }
 
   var MODES = [
     { id: "scripture", label: "Scripture Study", icon: "📖" },
@@ -595,7 +610,7 @@
     return {
       theme: "dark",
       activeTab: "chat",
-      aiConfig: { provider: "offline", edgeUrl: "", anonKey: "", geminiKey: "" },
+      aiConfig: defaultAiConfig(),
       activeThreadId: tId,
       threads: [
         {
@@ -648,6 +663,15 @@
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.threads) && parsed.threads.length > 0) {
+          // Upgrade from v1.0.0: turn on the default Live Cloud AI unless the user saved their own connection.
+          var c = parsed.aiConfig;
+          if (!c || c.v !== AI_CONFIG_VERSION) {
+            var untouched = !c || ((c.provider || "offline") === "offline" && !(c.edgeUrl || "").trim() && !(c.geminiKey || "").trim());
+            parsed.aiConfig = untouched ? defaultAiConfig() : Object.assign({}, c, { v: AI_CONFIG_VERSION });
+            if (!untouched && parsed.aiConfig.provider === "supabase" && !(parsed.aiConfig.edgeUrl || "").trim()) {
+              parsed.aiConfig.edgeUrl = DEFAULT_EDGE_URL;
+            }
+          }
           return parsed;
         }
       }
@@ -865,11 +889,32 @@
       "If you'd like, switch to Scripture Study for deeper verses, Prayer & Encouragement for a custom prayer, or Workforce Helper to review your live tasks and shifts.";
   }
 
+  function fetchWithTimeout(url, options, ms) {
+    if (typeof AbortController === "undefined") return fetch(url, options);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, ms);
+    var opts = Object.assign({}, options, { signal: ctrl.signal });
+    return fetch(url, opts).then(
+      function (res) { clearTimeout(timer); return res; },
+      function (err) { clearTimeout(timer); throw err; }
+    );
+  }
+
+  function offlineResult(userText, mode, note) {
+    return { text: (note ? note + "\n\n" : "") + generateOfflineReply(userText, mode), source: "offline" };
+  }
+
   async function getAiReply(thread, userText) {
-    var cfg = state.aiConfig || { provider: "offline" };
+    var cfg = state.aiConfig || defaultAiConfig();
     var mode = thread.mode || "general";
     var recentMessages = thread.messages.slice(-12).map(function (m) { return { role: m.role, content: m.content }; });
-    var wfContext = mode === "workforce" ? buildWorkforceSummaryText() : "";
+    var wfContext = (mode === "workforce" || /workforce|shift|task|roster|handover|team/i.test(userText)) ? buildWorkforceSummaryText() : "";
+    var wantsCloud = (cfg.provider === "supabase" && cfg.edgeUrl && cfg.edgeUrl.trim()) ||
+      (cfg.provider === "gemini" && cfg.geminiKey && cfg.geminiKey.trim());
+
+    if (wantsCloud && typeof navigator !== "undefined" && navigator.onLine === false) {
+      return offlineResult(userText, mode, "(Offline AI — no internet connection right now.)");
+    }
 
     if (cfg.provider === "supabase" && cfg.edgeUrl && cfg.edgeUrl.trim()) {
       try {
@@ -878,51 +923,55 @@
           headers["Authorization"] = "Bearer " + cfg.anonKey.trim();
           headers["apikey"] = cfg.anonKey.trim();
         }
-        var res = await fetch(cfg.edgeUrl.trim(), {
+        var res = await fetchWithTimeout(cfg.edgeUrl.trim(), {
           method: "POST",
           headers: headers,
           body: JSON.stringify({ messages: recentMessages, mode: mode, workforceContext: wfContext })
-        });
-        var data = await res.json();
-        if (res.ok && data && data.reply) return data.reply;
-        return "[Cloud AI returned an error: " + ((data && data.error) || res.status) + ". Switching to offline assistant.]\n\n" + generateOfflineReply(userText, mode);
+        }, 60000);
+        var data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        if (res.ok && data && data.reply) return { text: String(data.reply), source: "cloud" };
+        return offlineResult(userText, mode, "(Offline AI — Cloud AI is unavailable right now: " + ((data && data.error) || ("HTTP " + res.status)) + ")");
       } catch (err) {
-        return "[Offline fallback — could not reach Supabase Edge Function.]\n\n" + generateOfflineReply(userText, mode);
+        return offlineResult(userText, mode, "(Offline AI — could not reach Cloud AI. Check your internet connection.)");
       }
     }
 
     if (cfg.provider === "gemini" && cfg.geminiKey && cfg.geminiKey.trim()) {
-      try {
-        var sysPrompt =
-          "You are Archangel Ultra Angelic, a warm, Bible-centred Christian AI assistant for Michael Manning. " +
-          "Honour God and the Heavenly Hosts, ground encouragement in Scripture, and help practically with daily workforce coordination. " +
-          "Active mode: " + mode + "." + (wfContext ? "\nWorkforce context:\n" + wfContext : "");
-
-        var contents = recentMessages.map(function (m) {
-          return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
-        });
-
-        var gRes = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(cfg.geminiKey.trim()),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: sysPrompt }] },
-              contents: contents
-            })
-          }
-        );
-        var gData = await gRes.json();
-        var reply = gData && gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts && gData.candidates[0].content.parts[0] && gData.candidates[0].content.parts[0].text;
-        if (gRes.ok && reply) return reply;
-        return "[Gemini API error: " + ((gData && gData.error && gData.error.message) || gRes.status) + ". Using offline assistant.]\n\n" + generateOfflineReply(userText, mode);
-      } catch (err) {
-        return "[Offline fallback — could not reach Gemini API.]\n\n" + generateOfflineReply(userText, mode);
+      var sysPrompt =
+        "You are Archangel Ultra Angelic, a warm, Bible-centred Christian AI assistant for Michael Manning. " +
+        "Honour God and the Heavenly Hosts, ground encouragement in Scripture, and help practically with daily workforce coordination. " +
+        "Active mode: " + mode + "." + (wfContext ? "\nWorkforce context:\n" + wfContext : "");
+      var contents = recentMessages.map(function (m) {
+        return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
+      });
+      var models = ["gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"];
+      var lastErr = "";
+      for (var i = 0; i < models.length; i++) {
+        try {
+          var gRes = await fetchWithTimeout(
+            "https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.geminiKey.trim() },
+              body: JSON.stringify({ system_instruction: { parts: [{ text: sysPrompt }] }, contents: contents })
+            },
+            60000
+          );
+          var gData = await gRes.json();
+          var reply = gData && gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts && gData.candidates[0].content.parts[0] && gData.candidates[0].content.parts[0].text;
+          if (gRes.ok && reply) return { text: String(reply), source: "cloud" };
+          lastErr = (gData && gData.error && gData.error.message) || ("HTTP " + gRes.status);
+          if ([404, 429, 500, 503].indexOf(gRes.status) < 0) break;
+        } catch (err) {
+          lastErr = "network error";
+          break;
+        }
       }
+      return offlineResult(userText, mode, "(Offline AI — Gemini error: " + String(lastErr).slice(0, 160) + ")");
     }
 
-    return generateOfflineReply(userText, mode);
+    return { text: generateOfflineReply(userText, mode), source: "offline" };
   }
 
   function renderTopBar() {
@@ -936,8 +985,14 @@
       var t = getActiveThread();
       btnThreads.style.display = "inline-flex";
       topTitle.textContent = t.title || "Archangel Ultra Angelic";
-      var prov = (state.aiConfig && state.aiConfig.provider) || "offline";
-      topSub.textContent = prov === "offline" ? "Offline Bible & Workforce Engine" : prov === "supabase" ? "Cloud AI · Supabase Edge" : "Cloud AI · Gemini Direct";
+      var cfgTop = state.aiConfig || defaultAiConfig();
+      var prov = cfgTop.provider || "offline";
+      var cloudConfigured = (prov === "supabase" && (cfgTop.edgeUrl || "").trim()) || (prov === "gemini" && (cfgTop.geminiKey || "").trim());
+      var online = !(typeof navigator !== "undefined" && navigator.onLine === false);
+      var showCloud = lastAiSource ? lastAiSource === "cloud" : (cloudConfigured && online);
+      var label = prov === "offline" ? "Offline Bible & Workforce Engine" : prov === "supabase" ? "Live Gemini · Supabase" : "Live Gemini · Direct";
+      if (!online && cloudConfigured) label = "No internet · offline answers";
+      topSub.innerHTML = '<span class="ai-badge ' + (showCloud ? "cloud" : "offline") + '">' + (showCloud ? "Cloud AI" : "Offline AI") + "</span> " + esc(label);
       topActions.innerHTML = '<button class="icon-btn primary" id="btnNewChat">+ Chat</button>';
       document.getElementById("btnNewChat").onclick = createNewThread;
     } else if (tab === "workforce") {
@@ -955,7 +1010,7 @@
     } else {
       btnThreads.style.display = "none";
       topTitle.textContent = "Settings & Sync";
-      topSub.textContent = "Archangel Ultra Angelic v1.0.0";
+      topSub.textContent = "Archangel Ultra Angelic v1.1.0";
       topActions.innerHTML = "";
     }
   }
@@ -979,9 +1034,12 @@
       var copyBtn = m.role === "assistant"
         ? '<button class="mini-link" data-copy="' + m.id + '">Copy</button>'
         : "";
+      var srcTag = m.role === "assistant" && m.source
+        ? '<span class="ai-badge ' + (m.source === "cloud" ? "cloud" : "offline") + '">' + (m.source === "cloud" ? "Cloud AI" : "Offline AI") + "</span>"
+        : "";
       return '<div class="msg-row ' + m.role + '">' +
         '<div class="msg-bubble">' + esc(m.content) + "</div>" +
-        '<div class="msg-meta"><span>' + esc(m.time || "") + "</span>" + copyBtn + "</div>" +
+        '<div class="msg-meta"><span>' + esc(m.time || "") + "</span>" + srcTag + copyBtn + "</div>" +
         "</div>";
     }).join("");
     msgWrap.querySelectorAll("[data-copy]").forEach(function (b) {
@@ -1022,8 +1080,9 @@
     sendBtn.disabled = true;
     sendBtn.textContent = "…";
 
-    var reply = await getAiReply(t, text);
-    t.messages.push({ id: uid(), role: "assistant", mode: t.mode, time: nowTimeLabel(), content: reply });
+    var result = await getAiReply(t, text);
+    lastAiSource = result.source;
+    t.messages.push({ id: uid(), role: "assistant", mode: t.mode, time: nowTimeLabel(), content: result.text, source: result.source });
     t.updatedAt = Date.now();
     saveState();
 
@@ -1352,7 +1411,7 @@
 
   function renderSettings() {
     applyTheme();
-    var cfg = state.aiConfig || { provider: "offline", edgeUrl: "", anonKey: "", geminiKey: "" };
+    var cfg = state.aiConfig || defaultAiConfig();
     document.getElementById("aiProvider").value = cfg.provider || "offline";
     document.getElementById("cfgEdgeUrl").value = cfg.edgeUrl || "";
     document.getElementById("cfgAnonKey").value = cfg.anonKey || "";
@@ -1365,7 +1424,7 @@
     document.getElementById("supabaseFields").style.display = prov === "supabase" ? "block" : "none";
     document.getElementById("geminiFields").style.display = prov === "gemini" ? "block" : "none";
     var badge = document.getElementById("aiStatusBadge");
-    badge.textContent = prov === "offline" ? "Offline Ready" : prov === "supabase" ? "Supabase Edge" : "Gemini Direct";
+    badge.textContent = prov === "offline" ? "Offline Only" : prov === "supabase" ? "Cloud AI Default" : "Gemini Direct";
   }
 
   function openModal(title, html) {
@@ -1596,14 +1655,19 @@
   document.getElementById("aiProvider").onchange = updateAiProviderFields;
 
   document.getElementById("btnSaveAi").onclick = function () {
+    var chosenUrl = document.getElementById("cfgEdgeUrl").value.trim();
+    if (document.getElementById("aiProvider").value === "supabase" && !chosenUrl) chosenUrl = DEFAULT_EDGE_URL;
     state.aiConfig = {
       provider: document.getElementById("aiProvider").value,
-      edgeUrl: document.getElementById("cfgEdgeUrl").value.trim(),
+      edgeUrl: chosenUrl,
       anonKey: document.getElementById("cfgAnonKey").value.trim(),
-      geminiKey: document.getElementById("cfgGeminiKey").value.trim()
+      geminiKey: document.getElementById("cfgGeminiKey").value.trim(),
+      v: AI_CONFIG_VERSION
     };
     saveState();
     updateAiProviderFields();
+    lastAiSource = null;
+    renderTopBar();
     showToast("AI connection settings saved");
   };
 
@@ -1613,25 +1677,41 @@
       showToast("Offline Christian & Workforce Engine is ready!");
       return;
     }
+    var testUrl = document.getElementById("cfgEdgeUrl").value.trim();
+    if (prov === "supabase" && !testUrl) testUrl = DEFAULT_EDGE_URL;
     state.aiConfig = {
       provider: prov,
-      edgeUrl: document.getElementById("cfgEdgeUrl").value.trim(),
+      edgeUrl: testUrl,
       anonKey: document.getElementById("cfgAnonKey").value.trim(),
-      geminiKey: document.getElementById("cfgGeminiKey").value.trim()
+      geminiKey: document.getElementById("cfgGeminiKey").value.trim(),
+      v: AI_CONFIG_VERSION
     };
     saveState();
     showToast("Testing connection...");
     var testThread = { mode: "general", messages: [{ role: "user", content: "Say hello in one short sentence." }] };
     var r = await getAiReply(testThread, "Say hello");
-    if (r.indexOf("[") === 0) showToast("Connection check failed — see chat fallback");
-    else showToast("Live AI connection succeeded!");
+    lastAiSource = r.source;
+    renderTopBar();
+    if (r.source !== "cloud") showToast("Cloud AI not reachable — offline assistant is ready");
+    else showToast("Live Cloud AI connection succeeded!");
   };
 
   document.getElementById("btnClearKeys").onclick = function () {
-    state.aiConfig = { provider: "offline", edgeUrl: "", anonKey: "", geminiKey: "" };
+    state.aiConfig = { provider: "offline", edgeUrl: "", anonKey: "", geminiKey: "", v: AI_CONFIG_VERSION };
     saveState();
+    lastAiSource = null;
     renderSettings();
-    showToast("Saved keys cleared");
+    renderTopBar();
+    showToast("Switched to offline-only and cleared saved keys");
+  };
+
+  document.getElementById("btnResetAiDefault").onclick = function () {
+    state.aiConfig = defaultAiConfig();
+    saveState();
+    lastAiSource = null;
+    renderSettings();
+    renderTopBar();
+    showToast("Default Live Cloud AI restored");
   };
 
   document.getElementById("btnSettingsSummary").onclick = function () { copyText(buildWorkforceSummaryText()); };
@@ -1665,6 +1745,9 @@
     }
     return false;
   };
+
+  window.addEventListener("online", function () { lastAiSource = null; renderTopBar(); });
+  window.addEventListener("offline", function () { lastAiSource = null; renderTopBar(); });
 
   applyTheme();
   switchTab(state.activeTab || "chat");

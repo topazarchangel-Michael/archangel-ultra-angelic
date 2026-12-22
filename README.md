@@ -1,10 +1,12 @@
 # Archangel Ultra Angelic
 
-**Christian AI Chat Bot & Workforce Android App** (`com.topazarchangel.ultraangelic`, v1.0.0)
+**Current release: v1.1.0 — Live Cloud AI Active**
+
+**Christian AI Chat Bot & Workforce Android App** (`com.topazarchangel.ultraangelic`, v1.1.0)
 
 Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant with a complete on-device Workforce Hub inside a fast, lightweight Android `.apk` built for $0 free-tier operation.
 
-## Features Included in v1.0.0
+## Features Included
 
 ### 1. AI Chat Bot ("Archangel Ultra Angelic")
 - **4 Selectable Assistant Modes**:
@@ -14,7 +16,9 @@ Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant wi
   - *General Faith Chat* — Warm Christian guidance honouring God and the Heavenly Hosts
 - **Multi-Thread Conversation History**: Create, switch, search, pin, rename, and delete threads saved locally on your phone.
 - **Works Offline Right Out of the Box**: Includes a built-in Scripture, Prayer, and Workforce assistant engine so you can chat immediately after installing the APK—no API key required.
-- **Optional Live Cloud AI**: Connect your own Supabase Edge Function URL (or Gemini API key) in **Settings** for live Gemini 2.5 Flash replies. Keys stay on your server or device and are never bundled into the APK.
+- **Live Cloud AI by default (v1.1.0)**: The app calls the deployed Supabase Edge Function `angelic-chat`, which holds the Gemini API key server-side and returns warm, Bible-centred Gemini replies. No setup is needed after installing.
+- **Automatic offline fallback**: If the phone has no internet or the cloud service is unavailable, the built-in offline assistant answers instead. The chat header shows a **Cloud AI** or **Offline AI** badge.
+- **Settings stay editable**: Override the Edge Function URL, switch to offline-only mode, use a personal Gemini key, or restore the default Cloud AI.
 
 ### 2. Workforce Hub
 - **Live Overview Dashboard**: Real-time counts of team members on shift, queued/in-progress/completed tasks, and today's shifts.
@@ -30,12 +34,12 @@ Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant wi
 
 ## Installing the Android APK on Your Phone
 
-1. Download `Archangel-Ultra-Angelic-v1.0.0.apk` from the [GitHub Releases](https://github.com/topazarchangel-Michael/archangel-ultra-angelic/releases) page on your Android phone.
+1. Download `Archangel-Ultra-Angelic-v1.1.0.apk` from the [GitHub Releases](https://github.com/topazarchangel-Michael/archangel-ultra-angelic/releases) page on your Android phone.
 2. Tap the downloaded `.apk` file.
 3. If prompted, allow **Install from this source** for your browser or Files app.
 4. Tap **Install**, then open **Archangel Ultra Angelic**.
 
-## Optional: Enable Live Cloud AI with Supabase ($0 Free Tier)
+## Backend: Supabase Database & Live Cloud AI ($0 Free Tier)
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open the **SQL Editor** and run `supabase/migrations/001_initial.sql` to create the 6 tables and Row Level Security policies.
@@ -44,7 +48,7 @@ Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant wi
    supabase functions deploy angelic-chat
    supabase secrets set GEMINI_API_KEY=your_gemini_api_key
    ```
-4. In the app, open **Settings -> Live AI Connection**, select **Supabase Edge Function**, and paste your function URL (`https://<project-ref>.supabase.co/functions/v1/angelic-chat`).
+4. v1.1.0 already points at the deployed function `https://fehzbzmwevuxkgvhhxvq.supabase.co/functions/v1/angelic-chat`. To use a different deployment, open **Settings -> Live AI Connection** and paste its URL.
 
 ## Building the APK Locally
 
@@ -52,4 +56,4 @@ Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant wi
 ./build.sh
 ```
 
-Requires Android SDK 35 (`aapt2`, `d8`, `zipalign`, `apksigner`) and JDK 17. Output is written to `releases/Archangel-Ultra-Angelic-v1.0.0.apk`.
+Requires Android SDK 35 (`aapt2`, `d8`, `zipalign`, `apksigner`) and JDK 17. Output is written to `releases/Archangel-Ultra-Angelic-v1.1.0.apk`.

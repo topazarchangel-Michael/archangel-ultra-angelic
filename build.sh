@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Archangel-Ultra-Angelic-v1.0.0.apk directly with Android SDK 35 tools (no Gradle overhead).
+# Builds Archangel-Ultra-Angelic-v1.1.0.apk directly with Android SDK 35 tools (no Gradle overhead).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -13,7 +13,7 @@ OUTDIR="apk-work"
 KEYSTORE="${KEYSTORE_PATH:-/workspace/android-keys/ultra-angelic-release.keystore}"
 KEY_ALIAS="${KEY_ALIAS:-ultraangelic}"
 KEY_PASS="${KEY_PASS:-ultraangelic2026}"
-OUT_APK="releases/Archangel-Ultra-Angelic-v1.0.0.apk"
+OUT_APK="releases/Archangel-Ultra-Angelic-v1.1.0.apk"
 
 rm -rf "$OUTDIR"
 mkdir -p "$OUTDIR"/{compiled,gen,classes,dex} releases "$(dirname "$KEYSTORE")"

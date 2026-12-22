@@ -1,74 +1,125 @@
 // supabase/functions/angelic-chat/index.ts
-// Deploy with: supabase functions deploy angelic-chat
-// Set secret with: supabase secrets set GEMINI_API_KEY=your_key_here
+// Archangel Ultra Angelic v1.1.0 — Gemini AI proxy Edge Function.
+// Deploy:  supabase functions deploy angelic-chat --no-verify-jwt
+// Secret:  supabase secrets set GEMINI_API_KEY=your_key_here   (stays server-side; never in the APK)
+//
+// Request:  POST { messages: [{ role: "user" | "assistant", content: string }], mode?: string, workforceContext?: string }
+// Response: { reply: string, model: string }  or  { error: string }
 
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-
-const CORS_HEADERS = {
+const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const SYSTEM_PROMPT = `You are Archangel Ultra Angelic, a warm, faith-filled Christian AI assistant created for Michael Manning.
-Ground your encouragement and guidance in the Holy Bible, honour God and the Heavenly Hosts, and help the user manage their daily workforce tasks, shifts, and team coordination clearly and practically.
-Keep replies well-structured, compassionate, and actionable.`;
+// Tried in order; falls through on 404 (model unavailable), 429 (quota) or 5xx.
+const MODELS = ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"];
 
-serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: CORS_HEADERS });
-  }
+const MAX_MESSAGES = 20;
+const MAX_MESSAGE_CHARS = 4000;
+const MAX_CONTEXT_CHARS = 6000;
+const MAX_BODY_BYTES = 64 * 1024;
+
+const SYSTEM_PROMPT = `You are Archangel Ultra Angelic, a warm, faith-filled Christian AI assistant for Michael Manning and his team.
+Ground encouragement and guidance in the Holy Bible (quote the verse with its reference when helpful), honour God, Jesus Christ, and the Heavenly Hosts, and help the user manage daily workforce tasks, shifts, and team coordination clearly and practically.
+Keep replies compassionate, well-structured, and actionable. Do not invent Bible verses; if unsure of exact wording, paraphrase and say so.
+Never claim to replace a pastor, counsellor, or medical professional; gently encourage trusted support when someone is in crisis.`;
+
+const MODE_HINTS: Record<string, string> = {
+  scripture: "Mode: Scripture Study. Explain passages, themes, and context, and offer a short reflection and practical application.",
+  prayer: "Mode: Prayer & Encouragement. Offer heartfelt, Scripture-grounded prayers and uplifting encouragement.",
+  workforce: "Mode: Workforce Helper. Give practical help with rosters, tasks, priorities, shifts, and handovers, using the workforce context when provided.",
+  general: "Mode: General Faith Chat. Offer warm Christian guidance about God, Heaven, worship, and daily life.",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+  });
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
-    const { messages, mode, workforceContext } = await req.json();
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_BYTES) return json({ error: "Request too large" }, 413);
+
+    let body: any;
+    try {
+      body = JSON.parse(raw || "{}");
+    } catch {
+      return json({ error: "Invalid JSON body" }, 400);
+    }
+
     const apiKey = Deno.env.get("GEMINI_API_KEY");
-    if (!apiKey) {
-      return new Response(
-        JSON.stringify({ error: "Missing GEMINI_API_KEY secret on Supabase Edge Function" }),
-        { status: 500, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
-      );
-    }
+    if (!apiKey) return json({ error: "AI service is not configured" }, 500);
 
-    const modeHint = mode ? `Active assistant mode: ${mode}.` : "Active assistant mode: general.";
-    const wfHint = workforceContext ? `\nCurrent workforce context:\n${workforceContext}` : "";
-
-    const contents = (Array.isArray(messages) ? messages : []).map(
-      (m: { role: string; content: string }) => ({
+    const inputMessages = Array.isArray(body?.messages) ? body.messages : [];
+    const messages = inputMessages
+      .filter((m: any) => m && typeof m.content === "string" && m.content.trim().length > 0)
+      .slice(-MAX_MESSAGES)
+      .map((m: any) => ({
         role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: String(m.content ?? "") }],
-      })
-    );
+        parts: [{ text: String(m.content).slice(0, MAX_MESSAGE_CHARS) }],
+      }));
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: `${SYSTEM_PROMPT}\n${modeHint}${wfHint}` }],
+    if (messages.length === 0) return json({ error: "No messages provided" }, 400);
+    // Gemini requires the conversation to start with a user turn.
+    while (messages.length > 0 && messages[0].role === "model") messages.shift();
+    if (messages.length === 0) return json({ error: "No user message provided" }, 400);
+
+    const mode = typeof body?.mode === "string" ? body.mode : "general";
+    const modeHint = MODE_HINTS[mode] ?? MODE_HINTS.general;
+    const wf = typeof body?.workforceContext === "string" && body.workforceContext.trim()
+      ? `\nCurrent workforce context (from the user's app):\n${body.workforceContext.slice(0, MAX_CONTEXT_CHARS)}`
+      : "";
+
+    const payload = {
+      system_instruction: { parts: [{ text: `${SYSTEM_PROMPT}\n${modeHint}${wf}` }] },
+      contents: messages,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+    };
+
+    let lastError = "AI service unavailable";
+    let lastStatus = 502;
+    for (const model of MODELS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify(payload),
+            signal: controller.signal,
           },
-          contents,
-        }),
+        );
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const parts = data?.candidates?.[0]?.content?.parts ?? [];
+          const reply = parts.map((p: any) => p?.text ?? "").join("").trim();
+          if (reply) return json({ reply, model });
+          lastError = "The AI returned an empty reply";
+          lastStatus = 502;
+          continue;
+        }
+        lastStatus = res.status;
+        lastError = data?.error?.message ?? `Gemini request failed (${res.status})`;
+        // Fall through to the next model on not-found / quota / server errors.
+        if (![404, 429, 500, 502, 503, 504].includes(res.status)) break;
+      } catch (err) {
+        lastError = err instanceof Error && err.name === "AbortError" ? "AI request timed out" : "Could not reach the AI service";
+        lastStatus = 504;
+      } finally {
+        clearTimeout(timer);
       }
-    );
-
-    const data = await res.json();
-    if (!res.ok) {
-      return new Response(
-        JSON.stringify({ error: data?.error?.message ?? "Gemini API request failed" }),
-        { status: res.status, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
-      );
     }
-
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "No reply generated.";
-    return new Response(JSON.stringify({ reply }), {
-      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-    });
+    return json({ error: lastError }, lastStatus >= 400 && lastStatus < 600 ? lastStatus : 502);
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : "Unexpected error" }),
-      { status: 400, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } }
-    );
+    return json({ error: err instanceof Error ? err.message : "Unexpected error" }, 400);
   }
 });
