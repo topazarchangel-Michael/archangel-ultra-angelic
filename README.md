@@ -1,0 +1,55 @@
+# Archangel Ultra Angelic
+
+**Christian AI Chat Bot & Workforce Android App** (`com.topazarchangel.ultraangelic`, v1.0.0)
+
+Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant with a complete on-device Workforce Hub inside a fast, lightweight Android `.apk` built for $0 free-tier operation.
+
+## Features Included in v1.0.0
+
+### 1. AI Chat Bot ("Archangel Ultra Angelic")
+- **4 Selectable Assistant Modes**:
+  - *Scripture Study* — Bible verses, themes, and devotional reflection
+  - *Prayer & Encouragement* — Heartfelt prayers and uplifting Scripture
+  - *Workforce Helper* — Reads your live roster, tasks, and shifts to draft daily briefings and shift handovers
+  - *General Faith Chat* — Warm Christian guidance honouring God and the Heavenly Hosts
+- **Multi-Thread Conversation History**: Create, switch, search, pin, rename, and delete threads saved locally on your phone.
+- **Works Offline Right Out of the Box**: Includes a built-in Scripture, Prayer, and Workforce assistant engine so you can chat immediately after installing the APK—no API key required.
+- **Optional Live Cloud AI**: Connect your own Supabase Edge Function URL (or Gemini API key) in **Settings** for live Gemini 2.5 Flash replies. Keys stay on your server or device and are never bundled into the APK.
+
+### 2. Workforce Hub
+- **Live Overview Dashboard**: Real-time counts of team members on shift, queued/in-progress/completed tasks, and today's shifts.
+- **Workforce Roster**: Add, edit, filter, and remove team members with roles, skills, availability status (*Available*, *On Shift*, *Off Duty*), and notes.
+- **Task & Job Board**: Create, assign, prioritise (*Low*, *Medium*, *High*, *Urgent*), set due dates, filter, and move tasks across *Queued*, *In Progress*, and *Completed*.
+- **Shift & Check-In Tracker**: Schedule shifts, one-tap **Clock In / Clock Out** with real timestamps and shift duration, and editable shift handover notes.
+- **One-Tap Daily Summary**: Copy a clean formatted workforce report straight to your Android clipboard.
+
+### 3. Settings & Sync
+- Dark Mode (*Celestial Navy & Gold*) and Light Mode (*Warm Parchment & Gold*) toggle
+- Optional Supabase Edge Function / Gemini API configuration
+- Local JSON backup export & sample data reset
+
+## Installing the Android APK on Your Phone
+
+1. Download `Archangel-Ultra-Angelic-v1.0.0.apk` from the [GitHub Releases](https://github.com/topazarchangel-Michael/archangel-ultra-angelic/releases) page on your Android phone.
+2. Tap the downloaded `.apk` file.
+3. If prompted, allow **Install from this source** for your browser or Files app.
+4. Tap **Install**, then open **Archangel Ultra Angelic**.
+
+## Optional: Enable Live Cloud AI with Supabase ($0 Free Tier)
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open the **SQL Editor** and run `supabase/migrations/001_initial.sql` to create the 6 tables and Row Level Security policies.
+3. Deploy the Gemini AI proxy Edge Function:
+   ```bash
+   supabase functions deploy angelic-chat
+   supabase secrets set GEMINI_API_KEY=your_gemini_api_key
+   ```
+4. In the app, open **Settings -> Live AI Connection**, select **Supabase Edge Function**, and paste your function URL (`https://<project-ref>.supabase.co/functions/v1/angelic-chat`).
+
+## Building the APK Locally
+
+```bash
+./build.sh
+```
+
+Requires Android SDK 35 (`aapt2`, `d8`, `zipalign`, `apksigner`) and JDK 17. Output is written to `releases/Archangel-Ultra-Angelic-v1.0.0.apk`.

@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Archangel Ultra Angelic",
+    "slug": "archangel-ultra-angelic",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "archangel-ultra",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon-512.png",
+    "android": {
+      "package": "com.topazarchangel.ultraangelic",
+      "versionCode": 1
+    }
+  }
+}

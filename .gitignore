@@ -1,0 +1,16 @@
+# Build artifacts & caches
+apk-work/
+build/
+dist/
+.gradle/
+node_modules/
+*.idsig
+
+# Local signing keys & secrets (never commit!)
+*.keystore
+*.jks
+.env
+.env.local
+
+# Built APKs are published via GitHub Releases
+releases/*.apk

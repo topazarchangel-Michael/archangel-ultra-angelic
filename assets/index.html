@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Archangel Ultra Angelic</title>
+<style>
+  :root {
+    --bg: #0B1020;
+    --bg-elev: #131B31;
+    --bg-soft: #1B2542;
+    --border: rgba(245, 200, 92, 0.16);
+    --border-strong: rgba(245, 200, 92, 0.34);
+    --text: #F4F6FB;
+    --text-muted: #9BA8C7;
+    --gold: #F5C85C;
+    --gold-deep: #D4A135;
+    --gold-soft: rgba(245, 200, 92, 0.14);
+    --accent-blue: #5EA2FF;
+    --success: #34D399;
+    --success-soft: rgba(52, 211, 153, 0.15);
+    --warn: #FBBF24;
+    --warn-soft: rgba(251, 191, 36, 0.16);
+    --danger: #F87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --bubble-user: #243665;
+    --bubble-ai: #151E37;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    --radius: 14px;
+    --nav-h: 64px;
+    --header-h: 56px;
+  }
+
+  [data-theme="light"] {
+    --bg: #F8F6F1;
+    --bg-elev: #FFFFFF;
+    --bg-soft: #EFECE4;
+    --border: rgba(168, 118, 22, 0.18);
+    --border-strong: rgba(168, 118, 22, 0.40);
+    --text: #1B2234;
+    --text-muted: #5F6B85;
+    --gold: #A87616;
+    --gold-deep: #8A5E0C;
+    --gold-soft: rgba(168, 118, 22, 0.12);
+    --accent-blue: #2563EB;
+    --success: #059669;
+    --success-soft: rgba(5, 150, 105, 0.12);
+    --warn: #D97706;
+    --warn-soft: rgba(217, 119, 6, 0.13);
+    --danger: #DC2626;
+    --danger-soft: rgba(220, 38, 38, 0.12);
+    --bubble-user: #1E3A8A;
+    --bubble-ai: #FFFFFF;
+    --shadow: 0 6px 20px rgba(27, 34, 52, 0.08);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.45; overflow: hidden;
+  }
+
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; }
+
+  .topbar {
+    height: var(--header-h); min-height: var(--header-h);
+    background: var(--bg-elev); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; gap: 8px; z-index: 20;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #1E2C52, #0F172E);
+    border: 1px solid var(--gold); color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; flex-shrink: 0;
+  }
+  [data-theme="light"] .brand-badge {
+    background: linear-gradient(135deg, #FFF7E0, #F7E4B4);
+  }
+  .topbar-title-wrap { min-width: 0; }
+  .topbar-title {
+    font-weight: 700; font-size: 15px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar-sub {
+    font-size: 11px; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+    height: 36px; min-width: 36px; padding: 0 10px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; display: inline-flex; align-items: center;
+    justify-content: center; gap: 5px; cursor: pointer;
+  }
+  .icon-btn.primary {
+    background: var(--gold); color: #0B1020; border-color: var(--gold);
+  }
+  [data-theme="light"] .icon-btn.primary { color: #FFFFFF; }
+
+  .main { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  .tab-pane {
+    display: none; flex-direction: column; height: 100%; width: 100%;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .tab-pane.active { display: flex; }
+
+  .bottom-nav {
+    height: var(--nav-h); min-height: var(--nav-h);
+    background: var(--bg-elev); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
+  }
+  .nav-btn {
+    background: transparent; border: none; color: var(--text-muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px 2px;
+  }
+  .nav-btn .nav-ico { font-size: 19px; line-height: 1; }
+  .nav-btn.active { color: var(--gold); }
+
+  .mode-bar {
+    display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto;
+    background: var(--bg-elev); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; scrollbar-width: none;
+  }
+  .mode-bar::-webkit-scrollbar { display: none; }
+  .pill {
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+  .pill.active {
+    background: var(--gold-soft); color: var(--gold); border-color: var(--gold);
+  }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 12px; display: flex;
+    flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch;
+  }
+  .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+  .msg-row.user { align-self: flex-end; align-items: flex-end; }
+  .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+  .msg-bubble {
+    padding: 10px 13px; border-radius: 15px; font-size: 14px;
+    white-space: pre-wrap; word-break: break-word; line-height: 1.5;
+    border: 1px solid var(--border);
+  }
+  .msg-row.user .msg-bubble {
+    background: var(--bubble-user); color: #F8FAFC; border-color: transparent;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-row.assistant .msg-bubble {
+    background: var(--bubble-ai); color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-meta {
+    display: flex; align-items: center; gap: 8px; margin-top: 4px;
+    font-size: 11px; color: var(--text-muted); padding: 0 4px;
+  }
+  .mini-link {
+    background: none; border: none; color: var(--gold); font-size: 11px;
+    font-weight: 600; cursor: pointer; padding: 0;
+  }
+
+  .starter-chips {
+    display: flex; gap: 6px; padding: 6px 12px; overflow-x: auto;
+    flex-shrink: 0; scrollbar-width: none;
+  }
+  .starter-chips::-webkit-scrollbar { display: none; }
+  .chip {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 11px; border-radius: 999px;
+    font-size: 12px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+
+  .chat-composer {
+    display: flex; gap: 8px; padding: 8px 10px; background: var(--bg-elev);
+    border-top: 1px solid var(--border); align-items: flex-end; flex-shrink: 0;
+  }
+  .chat-input {
+    flex: 1; background: var(--bg-soft); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit;
+    resize: none; max-height: 110px; min-height: 42px; outline: none;
+  }
+  .chat-input:focus { border-color: var(--gold); }
+  .send-btn {
+    height: 42px; padding: 0 16px; border-radius: 12px; border: none;
+    background: var(--gold); color: #0B1020; font-weight: 700; font-size: 14px;
+    cursor: pointer; flex-shrink: 0;
+  }
+  [data-theme="light"] .send-btn { color: #FFFFFF; }
+  .send-btn:disabled { opacity: 0.5; }
+
+  .pad { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 13px; box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .card-title { font-weight: 700; font-size: 15px; }
+  .muted { color: var(--text-muted); font-size: 12.5px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpi {
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--gold); line-height: 1.1; }
+  .kpi-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+  .seg {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+    background: var(--bg-soft); padding: 4px; border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 8px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--bg-elev); color: var(--gold); border: 1px solid var(--border); }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 8px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .b-gold { background: var(--gold-soft); color: var(--gold); border-color: var(--border-strong); }
+  .b-green { background: var(--success-soft); color: var(--success); }
+  .b-warn { background: var(--warn-soft); color: var(--warn); }
+  .b-red { background: var(--danger-soft); color: var(--danger); }
+  .b-muted { background: var(--bg-soft); color: var(--text-muted); }
+
+  .item-card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .item-title { font-weight: 700; font-size: 14.5px; }
+  .item-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+    padding: 7px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn.gold { background: var(--gold); color: #0B1020; border-color: var(--gold); }
+  [data-theme="light"] .btn.gold { color: #FFFFFF; }
+  .btn.green { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+  .btn.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+  .btn.full { width: 100%; padding: 10px; font-size: 14px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .input, .select, .textarea {
+    width: 100%; background: var(--bg-soft); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; font-size: 14px; font-family: inherit; outline: none;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--gold); }
+  .textarea { min-height: 70px; resize: vertical; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58);
+    display: none; z-index: 50;
+  }
+  .backdrop.show { display: flex; }
+  .drawer {
+    width: 84%; max-width: 330px; height: 100%; background: var(--bg-elev);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    padding: 12px; gap: 10px;
+  }
+  .drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .thread-item {
+    padding: 10px; border-radius: 10px; background: var(--bg-soft);
+    border: 1px solid var(--border); cursor: pointer; display: flex;
+    flex-direction: column; gap: 4px;
+  }
+  .thread-item.active { border-color: var(--gold); background: var(--gold-soft); }
+  .thread-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .thread-title { font-weight: 700; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .modal-wrap {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62);
+    display: none; align-items: flex-end; justify-content: center; z-index: 60;
+  }
+  .modal-wrap.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+    background: var(--bg-elev); border-top: 1px solid var(--border-strong);
+    border-radius: 18px 18px 0 0; padding: 16px;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-title { font-size: 16px; font-weight: 800; color: var(--gold); }
+
+  .toast {
+    position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+    background: #111827; color: #F9FAFB; border: 1px solid var(--gold);
+    padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; }
+  .empty {
+    text-align: center; padding: 24px 14px; color: var(--text-muted);
+    border: 1px dashed var(--border); border-radius: 12px; font-size: 13.5px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="btnThreads" title="Chat Threads" aria-label="Chat Threads">☰</button>
+      <div class="brand-badge">✦</div>
+      <div class="topbar-title-wrap">
+        <div class="topbar-title" id="topTitle">Archangel Ultra Angelic</div>
+        <div class="topbar-sub" id="topSub">Christian AI Chat &amp; Workforce</div>
+      </div>
+    </div>
+    <div class="topbar-actions" id="topActions">
+      <button class="icon-btn primary" id="btnNewChat">+ Chat</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="tab-pane active" id="tab-chat">
+      <div class="mode-bar" id="modeBar"></div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="starter-chips" id="starterChips"></div>
+      <div class="chat-composer">
+        <textarea class="chat-input" id="chatInput" rows="1" placeholder="Ask about Scripture, prayer, or your workforce..."></textarea>
+        <button class="send-btn" id="btnSend">Send</button>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="tab-workforce">
+      <div class="pad">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Workforce Overview</div>
+              <div class="muted" id="wfDateLabel">Today</div>
+            </div>
+            <button class="btn gold" id="btnCopySummary">Copy Summary</button>
+          </div>
+          <div class="kpi-grid" id="wfKpis"></div>
+        </div>
+
+        <div class="seg">
+          <button class="seg-btn active" data-wfsub="tasks">Task Board</button>
+          <button class="seg-btn" data-wfsub="roster">Team Roster</button>
+        </div>
+
+        <div id="wfTasksView">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+            <select class="select" id="taskFilterStatus" style="flex:1;min-width:115px;">
+              <option value="all">All Statuses</option>
+              <option value="queued">Queued</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select class="select" id="taskFilterPriority" style="flex:1;min-width:115px;">
+              <option value="all">All Priorities</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <button class="btn gold" id="btnAddTask">+ Task</button>
+          </div>
+          <div id="taskList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div id="wfRosterView" style="display:none;">
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;">
+            <select class="select" id="rosterFilterStatus" style="flex:1;">
+              <option value="all">All Team Members</option>
+              <option value="on_shift">On Shift</option>
+              <option value="available">Available</option>
+              <option value="off_duty">Off Duty</option>
+            </select>
+            <button class="btn gold" id="btnAddMember">+ Member</button>
+          </div>
+          <div id="rosterList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="tab-shifts">
+      <div class="pad">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Shift &amp; Check-In Tracker</div>
+              <div class="muted" id="shiftSummaryText">Schedule shifts &amp; one-tap Clock In / Out</div>
+            </div>
+            <button class="btn gold" id="btnAddShift">+ Shift</button>
+          </div>
+          <div style="display:flex;gap:6px;overflow-x:auto;" id="shiftFilters">
+            <button class="pill active" data-sf="all">All</button>
+            <button class="pill" data-sf="scheduled">Scheduled</button>
+            <button class="pill" data-sf="active">Clocked In</button>
+            <button class="pill" data-sf="completed">Completed</button>
+          </div>
+        </div>
+        <div id="shiftList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <section class="tab-pane" id="tab-settings">
+      <div class="pad">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Appearance</div>
+            <span class="badge b-gold" id="themeBadge">Dark Mode</span>
+          </div>
+          <div class="seg">
+            <button class="seg-btn" id="btnThemeDark">Celestial Dark</button>
+            <button class="seg-btn" id="btnThemeLight">Parchment Light</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Live AI Connection (Optional)</div>
+            <span class="badge b-green" id="aiStatusBadge">Offline Ready</span>
+          </div>
+          <div class="muted" style="margin-bottom:10px;">
+            The built-in Bible &amp; Workforce assistant works offline with zero setup. To enable live cloud Gemini replies, connect your own Supabase Edge Function URL or personal Gemini API key (stored only on this device).
+          </div>
+          <div class="field">
+            <label for="aiProvider">AI Engine Mode</label>
+            <select class="select" id="aiProvider">
+              <option value="offline">Built-In Offline Christian &amp; Workforce Engine ($0)</option>
+              <option value="supabase">Supabase Edge Function (Recommended for Cloud)</option>
+              <option value="gemini">Direct Gemini API Key (Local Device Only)</option>
+            </select>
+          </div>
+          <div id="supabaseFields" style="display:none;">
+            <div class="field">
+              <label for="cfgEdgeUrl">Supabase Edge Function URL</label>
+              <input class="input" id="cfgEdgeUrl" type="url" placeholder="https://your-project.supabase.co/functions/v1/angelic-chat" />
+            </div>
+            <div class="field">
+              <label for="cfgAnonKey">Supabase Anon Key (Optional)</label>
+              <input class="input" id="cfgAnonKey" type="password" placeholder="Optional anon key" />
+            </div>
+          </div>
+          <div id="geminiFields" style="display:none;">
+            <div class="field">
+              <label for="cfgGeminiKey">Personal Gemini API Key (Saved Locally Only)</label>
+              <input class="input" id="cfgGeminiKey" type="password" placeholder="Enter your personal key" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn gold" id="btnSaveAi">Save Connection</button>
+            <button class="btn" id="btnTestAi">Test Connection</button>
+            <button class="btn danger" id="btnClearKeys">Clear Keys</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">Data &amp; Backup</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn full" id="btnSettingsSummary">Copy Daily Workforce Summary</button>
+            <button class="btn full" id="btnExportJson">Copy Full App Backup (JSON)</button>
+            <button class="btn danger full" id="btnResetSample">Reset Sample Workforce Data</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">About Archangel Ultra Angelic</div>
+          <div class="muted">
+            Version 1.0.0 · Package <code>com.topazarchangel.ultraangelic</code><br/>
+            Built for Michael Manning (<code>topazarchangel-Michael</code>)<br/>
+            Christian, Bible-centred AI Chat Bot &amp; Workforce Android App.<br/>
+            Designed for $0 free-tier operation (Offline-first + optional Supabase &amp; Gemini Flash).
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="chat"><span class="nav-ico">✦</span><span>AI Chat</span></button>
+    <button class="nav-btn" data-tab="workforce"><span class="nav-ico">👥</span><span>Workforce</span></button>
+    <button class="nav-btn" data-tab="shifts"><span class="nav-ico">⏱</span><span>Shifts</span></button>
+    <button class="nav-btn" data-tab="settings"><span class="nav-ico">⚙</span><span>Settings</span></button>
+  </nav>
+</div>
+
+<div class="backdrop" id="threadBackdrop">
+  <div class="drawer" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-weight:800;font-size:16px;color:var(--gold);">Chat Threads</div>
+      <button class="icon-btn" id="btnCloseDrawer">✕</button>
+    </div>
+    <input class="input" id="threadSearch" placeholder="Search threads..." />
+    <button class="btn gold full" id="btnDrawerNewChat">+ New Conversation</button>
+    <div class="drawer-list" id="threadList"></div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Modal</div>
+      <button class="icon-btn" id="btnCloseModal">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var STORAGE_KEY = "archangel_ultra_angelic_v1";
+
+  var MODES = [
+    { id: "scripture", label: "Scripture Study", icon: "📖" },
+    { id: "prayer", label: "Prayer & Encouragement", icon: "🙏" },
+    { id: "workforce", label: "Workforce Helper", icon: "📋" },
+    { id: "general", label: "General Faith Chat", icon: "✦" }
+  ];
+
+  var STARTER_CHIPS = {
+    scripture: [
+      "Give me a Scripture on strength and courage",
+      "Study Psalm 23 with me",
+      "What does the Bible say about angels?",
+      "Scripture for peace when feeling anxious"
+    ],
+    prayer: [
+      "Write a morning prayer for my family and son",
+      "Prayer for strength, peace, and provision",
+      "Encourage me with God's promises today",
+      "Evening prayer of gratitude and protection"
+    ],
+    workforce: [
+      "Give me today's live workforce briefing",
+      "Draft a shift handover note from my tasks",
+      "Which urgent tasks should we tackle first?",
+      "Help me plan today's team coverage"
+    ],
+    general: [
+      "Share an uplifting word about God and Heaven",
+      "How can I honour God in my daily work?",
+      "Give me a short worship reflection",
+      "Help me stay focused and joyful today"
+    ]
+  };
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function todayIso() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function nowTimeLabel() {
+    return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function makeSampleState() {
+    var m1 = uid(), m2 = uid(), m3 = uid();
+    var tId = uid();
+    var today = todayIso();
+    return {
+      theme: "dark",
+      activeTab: "chat",
+      aiConfig: { provider: "offline", edgeUrl: "", anonKey: "", geminiKey: "" },
+      activeThreadId: tId,
+      threads: [
+        {
+          id: tId,
+          title: "Welcome to Archangel Ultra Angelic",
+          mode: "general",
+          pinned: true,
+          updatedAt: Date.now(),
+          messages: [
+            {
+              id: uid(),
+              role: "assistant",
+              mode: "general",
+              time: nowTimeLabel(),
+              content:
+                "Grace and peace to you, Michael! Welcome to Archangel Ultra Angelic.\n\n" +
+                "I'm here to walk with you in Scripture Study, Prayer & Encouragement, General Faith Chat, and Workforce Helper mode (where I can read your live roster, tasks, and shifts).\n\n" +
+                "\"The LORD bless thee, and keep thee: The LORD make his face shine upon thee, and be gracious unto thee.\" — Numbers 6:24-25\n\n" +
+                "Choose a mode above or tap a quick prompt below to begin."
+            }
+          ]
+        }
+      ],
+      members: [
+        { id: m1, fullName: "Michael Manning", roleTitle: "Lead Coordinator", status: "on_shift", skills: "Leadership, Faith Outreach, Planning", notes: "Project founder & team lead" },
+        { id: m2, fullName: "Grace Walker", roleTitle: "Community Support", status: "available", skills: "Care Calls, Scheduling, Admin", notes: "Available weekday mornings" },
+        { id: m3, fullName: "David Clarke", roleTitle: "Operations Helper", status: "off_duty", skills: "Logistics, Setup, Check-Ins", notes: "Evening & weekend roster" }
+      ],
+      tasks: [
+        { id: uid(), title: "Review morning devotional & team check-in", description: "Open the day with prayer and confirm shift coverage.", assigneeId: m1, priority: "high", status: "in_progress", dueDate: today },
+        { id: uid(), title: "Prepare weekly community outreach list", description: "Organise contacts and assign follow-up calls.", assigneeId: m2, priority: "medium", status: "queued", dueDate: today },
+        { id: uid(), title: "Verify equipment & supply checklist", description: "Double-check items needed for the weekend gathering.", assigneeId: m3, priority: "urgent", status: "queued", dueDate: today },
+        { id: uid(), title: "Set up Archangel Ultra Angelic v1.0.0", description: "Install APK and test AI Chat & Workforce Hub.", assigneeId: m1, priority: "low", status: "completed", dueDate: today }
+      ],
+      shifts: [
+        { id: uid(), memberId: m1, shiftDate: today, startTime: "08:00", endTime: "12:00", status: "active", clockInAt: new Date().toISOString(), clockOutAt: "", notes: "Morning coordination & AI chat setup." },
+        { id: uid(), memberId: m2, shiftDate: today, startTime: "12:30", endTime: "16:30", status: "scheduled", clockInAt: "", clockOutAt: "", notes: "Afternoon support & task follow-ups." }
+      ]
+    };
+  }
+
+  var state = loadState();
+  var wfSubTab = "tasks";
+  var shiftFilter = "all";
+  var isSending = false;
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.threads) && parsed.threads.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return makeSampleState();
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.showToast === "function") {
+      window.AndroidBridge.showToast(msg);
+      return;
+    }
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function copyText(text) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.copyToClipboard === "function") {
+      window.AndroidBridge.copyToClipboard(text);
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast("Copied to clipboard"); }).catch(function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast("Copied to clipboard"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function applyTheme() {
+    var isDark = state.theme !== "light";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    document.getElementById("themeBadge").textContent = isDark ? "Dark Mode" : "Light Mode";
+    document.getElementById("btnThemeDark").classList.toggle("active", isDark);
+    document.getElementById("btnThemeLight").classList.toggle("active", !isDark);
+    if (window.AndroidBridge && typeof window.AndroidBridge.setThemeBars === "function") {
+      window.AndroidBridge.setThemeBars(isDark);
+    }
+  }
+
+  function getActiveThread() {
+    var t = state.threads.find(function (x) { return x.id === state.activeThreadId; });
+    if (!t) {
+      t = state.threads[0];
+      state.activeThreadId = t.id;
+    }
+    return t;
+  }
+
+  function buildWorkforceSummaryText() {
+    var onShift = state.members.filter(function (m) { return m.status === "on_shift"; });
+    var avail = state.members.filter(function (m) { return m.status === "available"; });
+    var queued = state.tasks.filter(function (t) { return t.status === "queued"; });
+    var active = state.tasks.filter(function (t) { return t.status === "in_progress"; });
+    var done = state.tasks.filter(function (t) { return t.status === "completed"; });
+    var urgent = state.tasks.filter(function (t) { return t.status !== "completed" && (t.priority === "urgent" || t.priority === "high"); });
+    var today = todayIso();
+    var todayShifts = state.shifts.filter(function (s) { return s.shiftDate === today; });
+
+    function memberName(id) {
+      var m = state.members.find(function (x) { return x.id === id; });
+      return m ? m.fullName : "Unassigned";
+    }
+
+    var lines = [
+      "ARCHANGEL ULTRA ANGELIC — DAILY WORKFORCE SUMMARY (" + today + ")",
+      "========================================",
+      "Team Roster: " + state.members.length + " total | " + onShift.length + " On Shift | " + avail.length + " Available",
+      onShift.length ? "On Shift Now: " + onShift.map(function (m) { return m.fullName + " (" + m.roleTitle + ")"; }).join(", ") : "On Shift Now: None",
+      "",
+      "Tasks: " + queued.length + " Queued | " + active.length + " In Progress | " + done.length + " Completed",
+      urgent.length
+        ? "Priority Tasks:\n" + urgent.map(function (t) { return "• [" + t.priority.toUpperCase() + "] " + t.title + " — " + memberName(t.assigneeId) + " (" + t.status.replace("_", " ") + ")"; }).join("\n")
+        : "Priority Tasks: All clear!",
+      "",
+      "Today's Shifts (" + todayShifts.length + "):",
+      todayShifts.length
+        ? todayShifts.map(function (s) { return "• " + memberName(s.memberId) + ": " + s.startTime + "-" + s.endTime + " [" + s.status.toUpperCase() + "]" + (s.notes ? " — " + s.notes : ""); }).join("\n")
+        : "• No shifts scheduled for today."
+    ];
+    return lines.join("\n");
+  }
+
+  var SCRIPTURE_DB = [
+    {
+      keys: ["psalm 23", "shepherd", "valley", "comfort"],
+      ref: "Psalm 23:1-4",
+      verse: "\"The LORD is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters. He restoreth my soul... Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me.\"",
+      note: "Even in uncertain seasons, God personally guides, restores, and protects you. Take a deep breath and place today's burdens into the Shepherd's hands."
+    },
+    {
+      keys: ["strength", "courage", "strong", "joshua", "fear", "afraid", "brave"],
+      ref: "Joshua 1:9 & Isaiah 41:10",
+      verse: "\"Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.\" (Joshua 1:9)",
+      note: "Your courage does not have to come from your own reserves. God promises His own presence and strength for every step you take today."
+    },
+    {
+      keys: ["peace", "anxious", "anxiety", "worry", "stress", "calm", "philippians"],
+      ref: "Philippians 4:6-7",
+      verse: "\"Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.\"",
+      note: "Bring each specific worry to God in prayer and pair it with one thing you are thankful for. His peace guards both heart and mind."
+    },
+    {
+      keys: ["angel", "angels", "archangel", "heaven", "heavenly", "hosts", "michael", "protection"],
+      ref: "Psalm 91:11 & Hebrews 1:14",
+      verse: "\"For he shall give his angels charge over thee, to keep thee in all thy ways.\" (Psalm 91:11)\n\"Are they not all ministering spirits, sent forth to minister for them who shall be heirs of salvation?\" (Hebrews 1:14)",
+      note: "Scripture reveals that God commands His Heavenly Hosts to serve His purposes and watch over His children. All glory belongs to the Almighty who sends them."
+    },
+    {
+      keys: ["family", "son", "tyler", "child", "children", "home", "parent"],
+      ref: "Proverbs 22:6 & Numbers 6:24-26",
+      verse: "\"The LORD bless thee, and keep thee: The LORD make his face shine upon thee, and be gracious unto thee: The LORD lift up his countenance upon thee, and give thee peace.\"",
+      note: "Praying God's blessing over your family and your son invites His peace and wisdom into your home every single day."
+    },
+    {
+      keys: ["wisdom", "guidance", "decision", "plan", "proverbs", "direction"],
+      ref: "Proverbs 3:5-6 & James 1:5",
+      verse: "\"Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.\" (Proverbs 3:5-6)",
+      note: "When you face a decision, ask God for wisdom freely (James 1:5), take the clearest faithful next step, and trust Him to align the path."
+    },
+    {
+      keys: ["work", "workforce", "job", "serve", "leadership", "team", "colossians"],
+      ref: "Colossians 3:23-24",
+      verse: "\"And whatsoever ye do, do it heartily, as to the Lord, and not unto men; Knowing that of the Lord ye shall receive the reward of the inheritance: for ye serve the Lord Christ.\"",
+      note: "Faithful leadership and everyday work become worship when done with integrity, kindness, and care for the people around you."
+    },
+    {
+      keys: ["love", "forgive", "forgiveness", "grace", "mercy", "heart"],
+      ref: "1 Corinthians 13:4-7 & Romans 8:38-39",
+      verse: "\"Nothing shall be able to separate us from the love of God, which is in Christ Jesus our Lord.\" (Romans 8:39)",
+      note: "God's love is steadfast, patient, and unshakeable. Walking in His grace frees us to extend compassion and forgiveness to others."
+    },
+    {
+      keys: ["worship", "praise", "gratitude", "thank", "joy", "hope", "provision"],
+      ref: "Psalm 100:4-5 & Romans 15:13",
+      verse: "\"Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name. For the LORD is good; his mercy is everlasting.\" (Psalm 100:4-5)",
+      note: "Worship lifts our eyes from today's pressures to God's faithfulness. Even a quiet moment of thanks changes the atmosphere of the day."
+    }
+  ];
+
+  function generateOfflineReply(userText, mode) {
+    var q = userText.toLowerCase();
+
+    if (mode === "workforce" || q.indexOf("workforce") >= 0 || q.indexOf("handover") >= 0 || q.indexOf("shift") >= 0 || q.indexOf("urgent task") >= 0 || q.indexOf("briefing") >= 0) {
+      var summary = buildWorkforceSummaryText();
+      var urgent = state.tasks.filter(function (t) { return t.status !== "completed" && (t.priority === "urgent" || t.priority === "high"); });
+      var queued = state.tasks.filter(function (t) { return t.status === "queued"; });
+      var activeShifts = state.shifts.filter(function (s) { return s.status === "active"; });
+
+      if (q.indexOf("handover") >= 0) {
+        return "Suggested Shift Handover Note:\n" +
+          "• Active shifts right now: " + activeShifts.length + "\n" +
+          "• Open priority items: " + (urgent.length ? urgent.map(function (t) { return t.title; }).join("; ") : "None") + "\n" +
+          "• Queued tasks remaining: " + queued.length + "\n" +
+          "• Blessing for the incoming team: May God grant clarity, teamwork, and steady hands on this shift.";
+      }
+      if (q.indexOf("urgent") >= 0 || q.indexOf("first") >= 0 || q.indexOf("priorit") >= 0) {
+        return urgent.length
+          ? "Recommended Top Priorities:\n" + urgent.map(function (t, i) { return (i + 1) + ". " + t.title + " [" + t.priority.toUpperCase() + "] — " + (t.description || "Ready for action"); }).join("\n")
+          : "Great news — you have no urgent or high-priority tasks blocking the team right now! You can focus on your queued tasks or schedule upcoming shifts.";
+      }
+      return "Here is your live Workforce Hub briefing:\n\n" + summary + "\n\nTip: You can copy this summary anytime from the Workforce tab, or ask me to draft a shift handover note.";
+    }
+
+    var match = SCRIPTURE_DB.find(function (entry) {
+      return entry.keys.some(function (k) { return q.indexOf(k) >= 0; });
+    });
+
+    if (mode === "prayer" || q.indexOf("pray") >= 0) {
+      var topic = (q.indexOf("family") >= 0 || q.indexOf("son") >= 0)
+        ? "your family and your son"
+        : (q.indexOf("evening") >= 0 || q.indexOf("night") >= 0)
+        ? "peaceful rest and protection tonight"
+        : (q.indexOf("work") >= 0 || q.indexOf("team") >= 0)
+        ? "your daily work and team"
+        : "strength, peace, and God's faithful provision";
+
+      var refBlock = match
+        ? "\n\nAnchor Verse — " + match.ref + ":\n" + match.verse
+        : "\n\nAnchor Verse — Psalm 46:1:\n\"God is our refuge and strength, a very present help in trouble.\"";
+
+      return "Heavenly Father,\n\n" +
+        "Thank You for Your unfailing love, mercy, and presence today. I lift up " + topic + " into Your mighty hands. " +
+        "Pour out Your peace that passes all understanding, surround this home with Your Heavenly Hosts, grant wisdom for every decision, and renew strength in spirit, mind, and body. " +
+        "May everything done today honour You.\n\nIn Jesus' name, Amen." + refBlock;
+    }
+
+    if (mode === "scripture") {
+      var chosen = match || SCRIPTURE_DB[Math.floor(Math.random() * SCRIPTURE_DB.length)];
+      return "Scripture Study — " + chosen.ref + "\n\n" +
+        chosen.verse + "\n\n" +
+        "Reflection:\n" + chosen.note + "\n\n" +
+        "Application for Today:\nTake two quiet minutes to meditate on this passage and ask God how you can live it out with grace today.";
+    }
+
+    var chosenGen = match || SCRIPTURE_DB[0];
+    return "Peace be with you! Here is an encouraging word for your day:\n\n" +
+      chosenGen.ref + ":\n" + chosenGen.verse + "\n\n" +
+      chosenGen.note + "\n\n" +
+      "If you'd like, switch to Scripture Study for deeper verses, Prayer & Encouragement for a custom prayer, or Workforce Helper to review your live tasks and shifts.";
+  }
+
+  async function getAiReply(thread, userText) {
+    var cfg = state.aiConfig || { provider: "offline" };
+    var mode = thread.mode || "general";
+    var recentMessages = thread.messages.slice(-12).map(function (m) { return { role: m.role, content: m.content }; });
+    var wfContext = mode === "workforce" ? buildWorkforceSummaryText() : "";
+
+    if (cfg.provider === "supabase" && cfg.edgeUrl && cfg.edgeUrl.trim()) {
+      try {
+        var headers = { "Content-Type": "application/json" };
+        if (cfg.anonKey && cfg.anonKey.trim()) {
+          headers["Authorization"] = "Bearer " + cfg.anonKey.trim();
+          headers["apikey"] = cfg.anonKey.trim();
+        }
+        var res = await fetch(cfg.edgeUrl.trim(), {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({ messages: recentMessages, mode: mode, workforceContext: wfContext })
+        });
+        var data = await res.json();
+        if (res.ok && data && data.reply) return data.reply;
+        return "[Cloud AI returned an error: " + ((data && data.error) || res.status) + ". Switching to offline assistant.]\n\n" + generateOfflineReply(userText, mode);
+      } catch (err) {
+        return "[Offline fallback — could not reach Supabase Edge Function.]\n\n" + generateOfflineReply(userText, mode);
+      }
+    }
+
+    if (cfg.provider === "gemini" && cfg.geminiKey && cfg.geminiKey.trim()) {
+      try {
+        var sysPrompt =
+          "You are Archangel Ultra Angelic, a warm, Bible-centred Christian AI assistant for Michael Manning. " +
+          "Honour God and the Heavenly Hosts, ground encouragement in Scripture, and help practically with daily workforce coordination. " +
+          "Active mode: " + mode + "." + (wfContext ? "\nWorkforce context:\n" + wfContext : "");
+
+        var contents = recentMessages.map(function (m) {
+          return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
+        });
+
+        var gRes = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(cfg.geminiKey.trim()),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sysPrompt }] },
+              contents: contents
+            })
+          }
+        );
+        var gData = await gRes.json();
+        var reply = gData && gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts && gData.candidates[0].content.parts[0] && gData.candidates[0].content.parts[0].text;
+        if (gRes.ok && reply) return reply;
+        return "[Gemini API error: " + ((gData && gData.error && gData.error.message) || gRes.status) + ". Using offline assistant.]\n\n" + generateOfflineReply(userText, mode);
+      } catch (err) {
+        return "[Offline fallback — could not reach Gemini API.]\n\n" + generateOfflineReply(userText, mode);
+      }
+    }
+
+    return generateOfflineReply(userText, mode);
+  }
+
+  function renderTopBar() {
+    var tab = state.activeTab;
+    var btnThreads = document.getElementById("btnThreads");
+    var topActions = document.getElementById("topActions");
+    var topTitle = document.getElementById("topTitle");
+    var topSub = document.getElementById("topSub");
+
+    if (tab === "chat") {
+      var t = getActiveThread();
+      btnThreads.style.display = "inline-flex";
+      topTitle.textContent = t.title || "Archangel Ultra Angelic";
+      var prov = (state.aiConfig && state.aiConfig.provider) || "offline";
+      topSub.textContent = prov === "offline" ? "Offline Bible & Workforce Engine" : prov === "supabase" ? "Cloud AI · Supabase Edge" : "Cloud AI · Gemini Direct";
+      topActions.innerHTML = '<button class="icon-btn primary" id="btnNewChat">+ Chat</button>';
+      document.getElementById("btnNewChat").onclick = createNewThread;
+    } else if (tab === "workforce") {
+      btnThreads.style.display = "none";
+      topTitle.textContent = "Workforce Hub";
+      topSub.textContent = state.members.length + " team · " + state.tasks.filter(function (x) { return x.status !== "completed"; }).length + " open tasks";
+      topActions.innerHTML = '<button class="icon-btn primary" id="btnTopQuickAdd">+ Task</button>';
+      document.getElementById("btnTopQuickAdd").onclick = function () { openTaskModal(); };
+    } else if (tab === "shifts") {
+      btnThreads.style.display = "none";
+      topTitle.textContent = "Shift Tracker";
+      topSub.textContent = state.shifts.filter(function (x) { return x.status === "active"; }).length + " clocked in now";
+      topActions.innerHTML = '<button class="icon-btn primary" id="btnTopAddShift">+ Shift</button>';
+      document.getElementById("btnTopAddShift").onclick = function () { openShiftModal(); };
+    } else {
+      btnThreads.style.display = "none";
+      topTitle.textContent = "Settings & Sync";
+      topSub.textContent = "Archangel Ultra Angelic v1.0.0";
+      topActions.innerHTML = "";
+    }
+  }
+
+  function renderChat() {
+    var t = getActiveThread();
+    var modeBar = document.getElementById("modeBar");
+    modeBar.innerHTML = MODES.map(function (m) {
+      return '<button class="pill ' + (t.mode === m.id ? "active" : "") + '" data-mode="' + m.id + '">' + m.icon + " " + m.label + "</button>";
+    }).join("");
+    modeBar.querySelectorAll(".pill").forEach(function (btn) {
+      btn.onclick = function () {
+        t.mode = btn.dataset.mode;
+        saveState();
+        renderChat();
+      };
+    });
+
+    var msgWrap = document.getElementById("chatMessages");
+    msgWrap.innerHTML = t.messages.map(function (m) {
+      var copyBtn = m.role === "assistant"
+        ? '<button class="mini-link" data-copy="' + m.id + '">Copy</button>'
+        : "";
+      return '<div class="msg-row ' + m.role + '">' +
+        '<div class="msg-bubble">' + esc(m.content) + "</div>" +
+        '<div class="msg-meta"><span>' + esc(m.time || "") + "</span>" + copyBtn + "</div>" +
+        "</div>";
+    }).join("");
+    msgWrap.querySelectorAll("[data-copy]").forEach(function (b) {
+      b.onclick = function () {
+        var msg = t.messages.find(function (x) { return x.id === b.dataset.copy; });
+        if (msg) copyText(msg.content);
+      };
+    });
+    msgWrap.scrollTop = msgWrap.scrollHeight;
+
+    var chips = STARTER_CHIPS[t.mode] || STARTER_CHIPS.general;
+    var chipWrap = document.getElementById("starterChips");
+    chipWrap.innerHTML = chips.map(function (c) { return '<button class="chip">' + esc(c) + "</button>"; }).join("");
+    chipWrap.querySelectorAll(".chip").forEach(function (el) {
+      el.onclick = function () { sendChatMessage(el.textContent); };
+    });
+  }
+
+  async function sendChatMessage(prefillText) {
+    if (isSending) return;
+    var input = document.getElementById("chatInput");
+    var text = (prefillText !== undefined ? prefillText : input.value).trim();
+    if (!text) return;
+
+    var t = getActiveThread();
+    if (prefillText === undefined) input.value = "";
+    t.messages.push({ id: uid(), role: "user", mode: t.mode, time: nowTimeLabel(), content: text });
+    if (t.title === "New Chat" || t.title === "Welcome to Archangel Ultra Angelic") {
+      t.title = text.length > 34 ? text.slice(0, 34) + "…" : text;
+    }
+    t.updatedAt = Date.now();
+    saveState();
+    renderTopBar();
+    renderChat();
+
+    isSending = true;
+    var sendBtn = document.getElementById("btnSend");
+    sendBtn.disabled = true;
+    sendBtn.textContent = "…";
+
+    var reply = await getAiReply(t, text);
+    t.messages.push({ id: uid(), role: "assistant", mode: t.mode, time: nowTimeLabel(), content: reply });
+    t.updatedAt = Date.now();
+    saveState();
+
+    isSending = false;
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Send";
+    renderChat();
+  }
+
+  function createNewThread() {
+    var t = {
+      id: uid(),
+      title: "New Chat",
+      mode: "general",
+      pinned: false,
+      updatedAt: Date.now(),
+      messages: [
+        {
+          id: uid(),
+          role: "assistant",
+          mode: "general",
+          time: nowTimeLabel(),
+          content: "Peace and grace! What would you like to explore today — Scripture, prayer, or your workforce plan?"
+        }
+      ]
+    };
+    state.threads.unshift(t);
+    state.activeThreadId = t.id;
+    saveState();
+    closeDrawer();
+    renderTopBar();
+    renderChat();
+    showToast("Started new conversation");
+  }
+
+  function renderThreadsDrawer() {
+    var q = (document.getElementById("threadSearch").value || "").toLowerCase().trim();
+    var sorted = state.threads.slice()
+      .filter(function (t) {
+        return !q || t.title.toLowerCase().indexOf(q) >= 0 || t.messages.some(function (m) { return m.content.toLowerCase().indexOf(q) >= 0; });
+      })
+      .sort(function (a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0); });
+
+    var list = document.getElementById("threadList");
+    if (!sorted.length) {
+      list.innerHTML = '<div class="empty">No matching threads</div>';
+      return;
+    }
+    list.innerHTML = sorted.map(function (t) {
+      return '<div class="thread-item ' + (t.id === state.activeThreadId ? "active" : "") + '" data-tid="' + t.id + '">' +
+        '<div class="thread-top">' +
+        '<div class="thread-title">' + (t.pinned ? "📌 " : "") + esc(t.title) + "</div>" +
+        '<span class="badge b-muted">' + t.messages.length + "</span>" +
+        "</div>" +
+        '<div style="display:flex;gap:6px;margin-top:4px;">' +
+        '<button class="btn" style="padding:4px 8px;font-size:11px;" data-tact="pin" data-id="' + t.id + '">' + (t.pinned ? "Unpin" : "Pin") + "</button>" +
+        '<button class="btn" style="padding:4px 8px;font-size:11px;" data-tact="rename" data-id="' + t.id + '">Rename</button>' +
+        '<button class="btn danger" style="padding:4px 8px;font-size:11px;" data-tact="del" data-id="' + t.id + '">Delete</button>' +
+        "</div></div>";
+    }).join("");
+
+    list.querySelectorAll(".thread-item").forEach(function (el) {
+      el.onclick = function () {
+        state.activeThreadId = el.dataset.tid;
+        saveState();
+        closeDrawer();
+        renderTopBar();
+        renderChat();
+      };
+    });
+
+    list.querySelectorAll("[data-tact]").forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var id = btn.dataset.id;
+        var act = btn.dataset.tact;
+        var target = state.threads.find(function (x) { return x.id === id; });
+        if (!target) return;
+        if (act === "pin") {
+          target.pinned = !target.pinned;
+          saveState();
+          renderThreadsDrawer();
+        } else if (act === "rename") {
+          openRenameModal(target);
+        } else if (act === "del") {
+          if (state.threads.length === 1) {
+            showToast("At least one thread is required");
+            return;
+          }
+          state.threads = state.threads.filter(function (x) { return x.id !== id; });
+          if (state.activeThreadId === id) state.activeThreadId = state.threads[0].id;
+          saveState();
+          renderThreadsDrawer();
+          renderTopBar();
+          renderChat();
+        }
+      };
+    });
+  }
+
+  function renderWorkforce() {
+    var today = todayIso();
+    document.getElementById("wfDateLabel").textContent = "Live status · " + today;
+
+    var onShift = state.members.filter(function (m) { return m.status === "on_shift"; }).length;
+    var queued = state.tasks.filter(function (t) { return t.status === "queued"; }).length;
+    var inProg = state.tasks.filter(function (t) { return t.status === "in_progress"; }).length;
+    var done = state.tasks.filter(function (t) { return t.status === "completed"; }).length;
+    var todayShifts = state.shifts.filter(function (s) { return s.shiftDate === today; }).length;
+
+    document.getElementById("wfKpis").innerHTML =
+      '<div class="kpi"><div class="kpi-val">' + onShift + '</div><div class="kpi-lbl">On Shift (' + state.members.length + ' roster)</div></div>' +
+      '<div class="kpi"><div class="kpi-val">' + todayShifts + '</div><div class="kpi-lbl">Today\'s Shifts</div></div>' +
+      '<div class="kpi"><div class="kpi-val">' + (queued + inProg) + '</div><div class="kpi-lbl">' + queued + ' Queued · ' + inProg + ' Active</div></div>' +
+      '<div class="kpi"><div class="kpi-val">' + done + '</div><div class="kpi-lbl">Tasks Completed</div></div>';
+
+    document.getElementById("wfTasksView").style.display = wfSubTab === "tasks" ? "block" : "none";
+    document.getElementById("wfRosterView").style.display = wfSubTab === "roster" ? "block" : "none";
+
+    renderTasksList();
+    renderRosterList();
+  }
+
+  function renderTasksList() {
+    var st = document.getElementById("taskFilterStatus").value;
+    var pr = document.getElementById("taskFilterPriority").value;
+    var items = state.tasks.filter(function (t) { return (st === "all" || t.status === st) && (pr === "all" || t.priority === pr); });
+
+    var wrap = document.getElementById("taskList");
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty">No tasks match this filter. Tap "+ Task" to create one.</div>';
+      return;
+    }
+
+    var pClass = { urgent: "b-red", high: "b-warn", medium: "b-gold", low: "b-muted" };
+    var sLabel = { queued: "Queued", in_progress: "In Progress", completed: "Completed" };
+    var sClass = { queued: "b-muted", in_progress: "b-warn", completed: "b-green" };
+
+    wrap.innerHTML = items.map(function (t) {
+      var m = state.members.find(function (x) { return x.id === t.assigneeId; });
+      var nextStatus = t.status === "queued" ? "in_progress" : t.status === "in_progress" ? "completed" : "queued";
+      var nextBtnText = t.status === "queued" ? "Start Task" : t.status === "in_progress" ? "Mark Done" : "Reopen";
+      return '<div class="item-card">' +
+        '<div class="item-top"><div class="item-title">' + esc(t.title) + '</div>' +
+        '<span class="badge ' + (pClass[t.priority] || "b-muted") + '">' + esc(t.priority.toUpperCase()) + "</span></div>" +
+        (t.description ? '<div class="muted">' + esc(t.description) + "</div>" : "") +
+        '<div class="item-row">' +
+        '<span class="badge ' + (sClass[t.status] || "b-muted") + '">' + (sLabel[t.status] || t.status) + "</span>" +
+        '<span class="badge b-muted">👤 ' + esc(m ? m.fullName : "Unassigned") + "</span>" +
+        (t.dueDate ? '<span class="badge b-muted">📅 ' + esc(t.dueDate) + "</span>" : "") +
+        "</div>" +
+        '<div class="item-actions">' +
+        '<button class="btn green" data-tmove="' + t.id + '" data-next="' + nextStatus + '">' + nextBtnText + "</button>" +
+        '<button class="btn" data-tedit="' + t.id + '">Edit</button>' +
+        '<button class="btn danger" data-tdel="' + t.id + '">Delete</button>' +
+        "</div></div>";
+    }).join("");
+
+    wrap.querySelectorAll("[data-tmove]").forEach(function (b) {
+      b.onclick = function () {
+        var task = state.tasks.find(function (x) { return x.id === b.dataset.tmove; });
+        if (task) {
+          task.status = b.dataset.next;
+          saveState();
+          renderWorkforce();
+          renderTopBar();
+          showToast("Task moved to " + task.status.replace("_", " "));
+        }
+      };
+    });
+    wrap.querySelectorAll("[data-tedit]").forEach(function (b) {
+      b.onclick = function () { openTaskModal(state.tasks.find(function (x) { return x.id === b.dataset.tedit; })); };
+    });
+    wrap.querySelectorAll("[data-tdel]").forEach(function (b) {
+      b.onclick = function () {
+        state.tasks = state.tasks.filter(function (x) { return x.id !== b.dataset.tdel; });
+        saveState();
+        renderWorkforce();
+        renderTopBar();
+        showToast("Task deleted");
+      };
+    });
+  }
+
+  function renderRosterList() {
+    var st = document.getElementById("rosterFilterStatus").value;
+    var items = state.members.filter(function (m) { return st === "all" || m.status === st; });
+    var wrap = document.getElementById("rosterList");
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty">No team members in this view. Tap "+ Member" to add one.</div>';
+      return;
+    }
+
+    var sLabel = { on_shift: "On Shift", available: "Available", off_duty: "Off Duty" };
+    var sClass = { on_shift: "b-green", available: "b-gold", off_duty: "b-muted" };
+    var cycle = { available: "on_shift", on_shift: "off_duty", off_duty: "available" };
+
+    wrap.innerHTML = items.map(function (m) {
+      return '<div class="item-card">' +
+        '<div class="item-top"><div><div class="item-title">' + esc(m.fullName) + '</div><div class="muted">' + esc(m.roleTitle) + "</div></div>" +
+        '<span class="badge ' + (sClass[m.status] || "b-muted") + '">' + (sLabel[m.status] || m.status) + "</span></div>" +
+        (m.skills ? '<div class="muted"><strong>Skills:</strong> ' + esc(m.skills) + "</div>" : "") +
+        (m.notes ? '<div class="muted">' + esc(m.notes) + "</div>" : "") +
+        '<div class="item-actions">' +
+        '<button class="btn" data-mcycle="' + m.id + '">Switch Status</button>' +
+        '<button class="btn" data-medit="' + m.id + '">Edit</button>' +
+        '<button class="btn danger" data-mdel="' + m.id + '">Remove</button>' +
+        "</div></div>";
+    }).join("");
+
+    wrap.querySelectorAll("[data-mcycle]").forEach(function (b) {
+      b.onclick = function () {
+        var mem = state.members.find(function (x) { return x.id === b.dataset.mcycle; });
+        if (mem) {
+          mem.status = cycle[mem.status] || "available";
+          saveState();
+          renderWorkforce();
+          showToast(mem.fullName + ": " + sLabel[mem.status]);
+        }
+      };
+    });
+    wrap.querySelectorAll("[data-medit]").forEach(function (b) {
+      b.onclick = function () { openMemberModal(state.members.find(function (x) { return x.id === b.dataset.medit; })); };
+    });
+    wrap.querySelectorAll("[data-mdel]").forEach(function (b) {
+      b.onclick = function () {
+        state.members = state.members.filter(function (x) { return x.id !== b.dataset.mdel; });
+        saveState();
+        renderWorkforce();
+        renderTopBar();
+        showToast("Team member removed");
+      };
+    });
+  }
+
+  function formatIsoTime(iso) {
+    if (!iso) return "";
+    try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+
+  function calcDuration(inIso, outIso) {
+    if (!inIso || !outIso) return "";
+    var mins = Math.max(1, Math.round((new Date(outIso) - new Date(inIso)) / 60000));
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return h ? (h + "h " + m + "m") : (m + "m");
+  }
+
+  function renderShifts() {
+    var items = state.shifts.filter(function (s) { return shiftFilter === "all" || s.status === shiftFilter; });
+    var activeCount = state.shifts.filter(function (s) { return s.status === "active"; }).length;
+    document.getElementById("shiftSummaryText").textContent = activeCount + " active · " + state.shifts.length + " total shifts";
+
+    var wrap = document.getElementById("shiftList");
+    if (!items.length) {
+      wrap.innerHTML = '<div class="empty">No shifts found. Tap "+ Shift" to schedule one.</div>';
+      return;
+    }
+
+    var sClass = { scheduled: "b-gold", active: "b-green", completed: "b-muted" };
+    var sLabel = { scheduled: "Scheduled", active: "Clocked In", completed: "Completed" };
+
+    wrap.innerHTML = items.map(function (s) {
+      var m = state.members.find(function (x) { return x.id === s.memberId; });
+      var clockParts = [];
+      if (s.clockInAt) clockParts.push("In: " + formatIsoTime(s.clockInAt));
+      if (s.clockOutAt) clockParts.push("Out: " + formatIsoTime(s.clockOutAt) + " (" + calcDuration(s.clockInAt, s.clockOutAt) + ")");
+      var clockInfo = clockParts.join(" · ");
+
+      return '<div class="item-card">' +
+        '<div class="item-top"><div><div class="item-title">' + esc(m ? m.fullName : "Team Member") + "</div>" +
+        '<div class="muted">📅 ' + esc(s.shiftDate) + " · ⏰ " + esc(s.startTime) + " – " + esc(s.endTime) + "</div></div>" +
+        '<span class="badge ' + (sClass[s.status] || "b-muted") + '">' + (sLabel[s.status] || s.status) + "</span></div>" +
+        (clockInfo ? '<div class="badge b-green" style="align-self:flex-start;">' + esc(clockInfo) + "</div>" : "") +
+        (s.notes ? '<div class="muted"><strong>Handover / Notes:</strong> ' + esc(s.notes) + "</div>" : "") +
+        '<div class="item-actions">' +
+        (s.status === "scheduled" ? '<button class="btn green" data-clockin="' + s.id + '">Clock In Now</button>' : "") +
+        (s.status === "active" ? '<button class="btn gold" data-clockout="' + s.id + '">Clock Out Now</button>' : "") +
+        '<button class="btn" data-snote="' + s.id + '">Edit Notes</button>' +
+        '<button class="btn danger" data-sdel="' + s.id + '">Delete</button>' +
+        "</div></div>";
+    }).join("");
+
+    wrap.querySelectorAll("[data-clockin]").forEach(function (b) {
+      b.onclick = function () {
+        var sh = state.shifts.find(function (x) { return x.id === b.dataset.clockin; });
+        if (sh) {
+          sh.status = "active";
+          sh.clockInAt = new Date().toISOString();
+          var mem = state.members.find(function (x) { return x.id === sh.memberId; });
+          if (mem) mem.status = "on_shift";
+          saveState();
+          renderShifts();
+          renderTopBar();
+          showToast("Clocked in at " + formatIsoTime(sh.clockInAt));
+        }
+      };
+    });
+    wrap.querySelectorAll("[data-clockout]").forEach(function (b) {
+      b.onclick = function () {
+        var sh = state.shifts.find(function (x) { return x.id === b.dataset.clockout; });
+        if (sh) {
+          sh.status = "completed";
+          sh.clockOutAt = new Date().toISOString();
+          var mem = state.members.find(function (x) { return x.id === sh.memberId; });
+          if (mem) mem.status = "available";
+          saveState();
+          renderShifts();
+          renderTopBar();
+          showToast("Clocked out · " + calcDuration(sh.clockInAt, sh.clockOutAt));
+        }
+      };
+    });
+    wrap.querySelectorAll("[data-snote]").forEach(function (b) {
+      b.onclick = function () { openShiftModal(state.shifts.find(function (x) { return x.id === b.dataset.snote; })); };
+    });
+    wrap.querySelectorAll("[data-sdel]").forEach(function (b) {
+      b.onclick = function () {
+        state.shifts = state.shifts.filter(function (x) { return x.id !== b.dataset.sdel; });
+        saveState();
+        renderShifts();
+        renderTopBar();
+        showToast("Shift removed");
+      };
+    });
+  }
+
+  function renderSettings() {
+    applyTheme();
+    var cfg = state.aiConfig || { provider: "offline", edgeUrl: "", anonKey: "", geminiKey: "" };
+    document.getElementById("aiProvider").value = cfg.provider || "offline";
+    document.getElementById("cfgEdgeUrl").value = cfg.edgeUrl || "";
+    document.getElementById("cfgAnonKey").value = cfg.anonKey || "";
+    document.getElementById("cfgGeminiKey").value = cfg.geminiKey || "";
+    updateAiProviderFields();
+  }
+
+  function updateAiProviderFields() {
+    var prov = document.getElementById("aiProvider").value;
+    document.getElementById("supabaseFields").style.display = prov === "supabase" ? "block" : "none";
+    document.getElementById("geminiFields").style.display = prov === "gemini" ? "block" : "none";
+    var badge = document.getElementById("aiStatusBadge");
+    badge.textContent = prov === "offline" ? "Offline Ready" : prov === "supabase" ? "Supabase Edge" : "Gemini Direct";
+  }
+
+  function openModal(title, html) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("modalWrap").classList.add("show");
+  }
+  function closeModal() { document.getElementById("modalWrap").classList.remove("show"); }
+  function openDrawer() { renderThreadsDrawer(); document.getElementById("threadBackdrop").classList.add("show"); }
+  function closeDrawer() { document.getElementById("threadBackdrop").classList.remove("show"); }
+
+  function openRenameModal(thread) {
+    openModal("Rename Conversation",
+      '<div class="field"><label>Thread Title</label><input class="input" id="mRenameInput" value="' + esc(thread.title) + '" /></div>' +
+      '<button class="btn gold full" id="mRenameSave">Save Title</button>'
+    );
+    document.getElementById("mRenameSave").onclick = function () {
+      var v = document.getElementById("mRenameInput").value.trim();
+      if (v) {
+        thread.title = v;
+        saveState();
+        renderThreadsDrawer();
+        renderTopBar();
+        closeModal();
+      }
+    };
+  }
+
+  function openTaskModal(existing) {
+    var t = existing || { title: "", description: "", assigneeId: (state.members[0] && state.members[0].id) || "", priority: "medium", status: "queued", dueDate: todayIso() };
+    var memOpts = '<option value="">Unassigned</option>' + state.members.map(function (m) {
+      return '<option value="' + m.id + '" ' + (t.assigneeId === m.id ? "selected" : "") + ">" + esc(m.fullName) + " (" + esc(m.roleTitle) + ")</option>";
+    }).join("");
+
+    openModal(existing ? "Edit Task" : "New Workforce Task",
+      '<div class="field"><label>Task Title</label><input class="input" id="mTaskTitle" value="' + esc(t.title) + '" placeholder="e.g. Prepare Sunday outreach packs" /></div>' +
+      '<div class="field"><label>Description</label><textarea class="textarea" id="mTaskDesc" placeholder="Details or checklist...">' + esc(t.description) + "</textarea></div>" +
+      '<div class="field"><label>Assign To</label><select class="select" id="mTaskAssignee">' + memOpts + "</select></div>" +
+      '<div class="row-2">' +
+      '<div class="field"><label>Priority</label><select class="select" id="mTaskPriority">' +
+      '<option value="low" ' + (t.priority === "low" ? "selected" : "") + '>Low</option>' +
+      '<option value="medium" ' + (t.priority === "medium" ? "selected" : "") + '>Medium</option>' +
+      '<option value="high" ' + (t.priority === "high" ? "selected" : "") + '>High</option>' +
+      '<option value="urgent" ' + (t.priority === "urgent" ? "selected" : "") + '>Urgent</option>' +
+      "</select></div>" +
+      '<div class="field"><label>Status</label><select class="select" id="mTaskStatus">' +
+      '<option value="queued" ' + (t.status === "queued" ? "selected" : "") + '>Queued</option>' +
+      '<option value="in_progress" ' + (t.status === "in_progress" ? "selected" : "") + '>In Progress</option>' +
+      '<option value="completed" ' + (t.status === "completed" ? "selected" : "") + '>Completed</option>' +
+      "</select></div></div>" +
+      '<div class="field"><label>Due Date</label><input class="input" type="date" id="mTaskDue" value="' + esc(t.dueDate || todayIso()) + '" /></div>' +
+      '<button class="btn gold full" id="mTaskSave">' + (existing ? "Save Changes" : "Create Task") + "</button>"
+    );
+
+    document.getElementById("mTaskSave").onclick = function () {
+      var title = document.getElementById("mTaskTitle").value.trim();
+      if (!title) { showToast("Please enter a task title"); return; }
+      var obj = {
+        id: existing ? existing.id : uid(),
+        title: title,
+        description: document.getElementById("mTaskDesc").value.trim(),
+        assigneeId: document.getElementById("mTaskAssignee").value,
+        priority: document.getElementById("mTaskPriority").value,
+        status: document.getElementById("mTaskStatus").value,
+        dueDate: document.getElementById("mTaskDue").value
+      };
+      if (existing) {
+        var idx = state.tasks.findIndex(function (x) { return x.id === existing.id; });
+        if (idx >= 0) state.tasks[idx] = obj;
+      } else {
+        state.tasks.unshift(obj);
+      }
+      saveState();
+      closeModal();
+      renderWorkforce();
+      renderTopBar();
+      showToast(existing ? "Task updated" : "Task created");
+    };
+  }
+
+  function openMemberModal(existing) {
+    var m = existing || { fullName: "", roleTitle: "Team Member", status: "available", skills: "", notes: "" };
+    openModal(existing ? "Edit Team Member" : "Add Roster Member",
+      '<div class="field"><label>Full Name</label><input class="input" id="mMemName" value="' + esc(m.fullName) + '" placeholder="e.g. Sarah Mitchell" /></div>' +
+      '<div class="row-2">' +
+      '<div class="field"><label>Role</label><input class="input" id="mMemRole" value="' + esc(m.roleTitle) + '" placeholder="Coordinator" /></div>' +
+      '<div class="field"><label>Status</label><select class="select" id="mMemStatus">' +
+      '<option value="available" ' + (m.status === "available" ? "selected" : "") + '>Available</option>' +
+      '<option value="on_shift" ' + (m.status === "on_shift" ? "selected" : "") + '>On Shift</option>' +
+      '<option value="off_duty" ' + (m.status === "off_duty" ? "selected" : "") + '>Off Duty</option>' +
+      "</select></div></div>" +
+      '<div class="field"><label>Skills</label><input class="input" id="mMemSkills" value="' + esc(m.skills) + '" placeholder="e.g. Logistics, Hospitality, Tech" /></div>' +
+      '<div class="field"><label>Notes</label><textarea class="textarea" id="mMemNotes" placeholder="Availability or contact notes...">' + esc(m.notes) + "</textarea></div>" +
+      '<button class="btn gold full" id="mMemSave">' + (existing ? "Save Member" : "Add to Roster") + "</button>"
+    );
+
+    document.getElementById("mMemSave").onclick = function () {
+      var fullName = document.getElementById("mMemName").value.trim();
+      if (!fullName) { showToast("Please enter a name"); return; }
+      var obj = {
+        id: existing ? existing.id : uid(),
+        fullName: fullName,
+        roleTitle: document.getElementById("mMemRole").value.trim() || "Team Member",
+        status: document.getElementById("mMemStatus").value,
+        skills: document.getElementById("mMemSkills").value.trim(),
+        notes: document.getElementById("mMemNotes").value.trim()
+      };
+      if (existing) {
+        var idx = state.members.findIndex(function (x) { return x.id === existing.id; });
+        if (idx >= 0) state.members[idx] = obj;
+      } else {
+        state.members.push(obj);
+      }
+      saveState();
+      closeModal();
+      renderWorkforce();
+      renderTopBar();
+      showToast(existing ? "Member updated" : "Member added to roster");
+    };
+  }
+
+  function openShiftModal(existing) {
+    if (!state.members.length) {
+      showToast("Add a team member in Workforce first");
+      return;
+    }
+    var s = existing || { memberId: state.members[0].id, shiftDate: todayIso(), startTime: "09:00", endTime: "13:00", status: "scheduled", clockInAt: "", clockOutAt: "", notes: "" };
+    var memOpts = state.members.map(function (m) {
+      return '<option value="' + m.id + '" ' + (s.memberId === m.id ? "selected" : "") + ">" + esc(m.fullName) + " (" + esc(m.roleTitle) + ")</option>";
+    }).join("");
+
+    openModal(existing ? "Edit Shift & Handover Notes" : "Schedule New Shift",
+      '<div class="field"><label>Team Member</label><select class="select" id="mShiftMem">' + memOpts + "</select></div>" +
+      '<div class="field"><label>Shift Date</label><input class="input" type="date" id="mShiftDate" value="' + esc(s.shiftDate) + '" /></div>' +
+      '<div class="row-2">' +
+      '<div class="field"><label>Start Time</label><input class="input" type="time" id="mShiftStart" value="' + esc(s.startTime) + '" /></div>' +
+      '<div class="field"><label>End Time</label><input class="input" type="time" id="mShiftEnd" value="' + esc(s.endTime) + '" /></div>' +
+      "</div>" +
+      '<div class="field"><label>Shift / Handover Notes</label><textarea class="textarea" id="mShiftNotes" placeholder="Key tasks or handover details...">' + esc(s.notes) + "</textarea></div>" +
+      '<button class="btn gold full" id="mShiftSave">' + (existing ? "Save Shift" : "Schedule Shift") + "</button>"
+    );
+
+    document.getElementById("mShiftSave").onclick = function () {
+      var obj = {
+        id: existing ? existing.id : uid(),
+        memberId: document.getElementById("mShiftMem").value,
+        shiftDate: document.getElementById("mShiftDate").value || todayIso(),
+        startTime: document.getElementById("mShiftStart").value || "09:00",
+        endTime: document.getElementById("mShiftEnd").value || "13:00",
+        status: s.status,
+        clockInAt: s.clockInAt || "",
+        clockOutAt: s.clockOutAt || "",
+        notes: document.getElementById("mShiftNotes").value.trim()
+      };
+      if (existing) {
+        var idx = state.shifts.findIndex(function (x) { return x.id === existing.id; });
+        if (idx >= 0) state.shifts[idx] = obj;
+      } else {
+        state.shifts.unshift(obj);
+      }
+      saveState();
+      closeModal();
+      renderShifts();
+      renderTopBar();
+      showToast(existing ? "Shift updated" : "Shift scheduled");
+    };
+  }
+
+  function switchTab(tabId) {
+    state.activeTab = tabId;
+    saveState();
+    document.querySelectorAll(".tab-pane").forEach(function (p) { p.classList.toggle("active", p.id === "tab-" + tabId); });
+    document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === tabId); });
+    renderTopBar();
+    if (tabId === "chat") renderChat();
+    if (tabId === "workforce") renderWorkforce();
+    if (tabId === "shifts") renderShifts();
+    if (tabId === "settings") renderSettings();
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(function (btn) {
+    btn.onclick = function () { switchTab(btn.dataset.tab); };
+  });
+
+  document.getElementById("btnThreads").onclick = openDrawer;
+  document.getElementById("btnCloseDrawer").onclick = closeDrawer;
+  document.getElementById("threadBackdrop").onclick = closeDrawer;
+  document.getElementById("threadSearch").oninput = renderThreadsDrawer;
+  document.getElementById("btnDrawerNewChat").onclick = createNewThread;
+
+  document.getElementById("btnCloseModal").onclick = closeModal;
+  document.getElementById("modalWrap").onclick = closeModal;
+
+  document.getElementById("btnSend").onclick = function () { sendChatMessage(); };
+  document.getElementById("chatInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendChatMessage();
+    }
+  });
+
+  document.querySelectorAll("[data-wfsub]").forEach(function (btn) {
+    btn.onclick = function () {
+      wfSubTab = btn.dataset.wfsub;
+      document.querySelectorAll("[data-wfsub]").forEach(function (x) { x.classList.toggle("active", x === btn); });
+      renderWorkforce();
+    };
+  });
+
+  document.getElementById("taskFilterStatus").onchange = renderTasksList;
+  document.getElementById("taskFilterPriority").onchange = renderTasksList;
+  document.getElementById("rosterFilterStatus").onchange = renderRosterList;
+  document.getElementById("btnAddTask").onclick = function () { openTaskModal(); };
+  document.getElementById("btnAddMember").onclick = function () { openMemberModal(); };
+  document.getElementById("btnCopySummary").onclick = function () { copyText(buildWorkforceSummaryText()); };
+
+  document.getElementById("btnAddShift").onclick = function () { openShiftModal(); };
+  document.getElementById("shiftFilters").querySelectorAll(".pill").forEach(function (p) {
+    p.onclick = function () {
+      shiftFilter = p.dataset.sf;
+      document.getElementById("shiftFilters").querySelectorAll(".pill").forEach(function (x) { x.classList.toggle("active", x === p); });
+      renderShifts();
+    };
+  });
+
+  document.getElementById("btnThemeDark").onclick = function () { state.theme = "dark"; saveState(); applyTheme(); };
+  document.getElementById("btnThemeLight").onclick = function () { state.theme = "light"; saveState(); applyTheme(); };
+  document.getElementById("aiProvider").onchange = updateAiProviderFields;
+
+  document.getElementById("btnSaveAi").onclick = function () {
+    state.aiConfig = {
+      provider: document.getElementById("aiProvider").value,
+      edgeUrl: document.getElementById("cfgEdgeUrl").value.trim(),
+      anonKey: document.getElementById("cfgAnonKey").value.trim(),
+      geminiKey: document.getElementById("cfgGeminiKey").value.trim()
+    };
+    saveState();
+    updateAiProviderFields();
+    showToast("AI connection settings saved");
+  };
+
+  document.getElementById("btnTestAi").onclick = async function () {
+    var prov = document.getElementById("aiProvider").value;
+    if (prov === "offline") {
+      showToast("Offline Christian & Workforce Engine is ready!");
+      return;
+    }
+    state.aiConfig = {
+      provider: prov,
+      edgeUrl: document.getElementById("cfgEdgeUrl").value.trim(),
+      anonKey: document.getElementById("cfgAnonKey").value.trim(),
+      geminiKey: document.getElementById("cfgGeminiKey").value.trim()
+    };
+    saveState();
+    showToast("Testing connection...");
+    var testThread = { mode: "general", messages: [{ role: "user", content: "Say hello in one short sentence." }] };
+    var r = await getAiReply(testThread, "Say hello");
+    if (r.indexOf("[") === 0) showToast("Connection check failed — see chat fallback");
+    else showToast("Live AI connection succeeded!");
+  };
+
+  document.getElementById("btnClearKeys").onclick = function () {
+    state.aiConfig = { provider: "offline", edgeUrl: "", anonKey: "", geminiKey: "" };
+    saveState();
+    renderSettings();
+    showToast("Saved keys cleared");
+  };
+
+  document.getElementById("btnSettingsSummary").onclick = function () { copyText(buildWorkforceSummaryText()); };
+  document.getElementById("btnExportJson").onclick = function () {
+    var safeClone = Object.assign({}, state, { aiConfig: { provider: (state.aiConfig && state.aiConfig.provider) || "offline" } });
+    copyText(JSON.stringify(safeClone, null, 2));
+  };
+  document.getElementById("btnResetSample").onclick = function () {
+    var keptTheme = state.theme;
+    var keptAi = state.aiConfig;
+    state = makeSampleState();
+    state.theme = keptTheme;
+    state.aiConfig = keptAi;
+    saveState();
+    switchTab("workforce");
+    showToast("Sample workforce data restored");
+  };
+
+  window.__handleAndroidBack = function () {
+    if (document.getElementById("modalWrap").classList.contains("show")) {
+      closeModal();
+      return true;
+    }
+    if (document.getElementById("threadBackdrop").classList.contains("show")) {
+      closeDrawer();
+      return true;
+    }
+    if (state.activeTab !== "chat") {
+      switchTab("chat");
+      return true;
+    }
+    return false;
+  };
+
+  applyTheme();
+  switchTab(state.activeTab || "chat");
+})();
+</script>
+</body>
+</html>
