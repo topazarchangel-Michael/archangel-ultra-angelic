@@ -12,7 +12,13 @@ JAR="$SDK/platforms/android-35/android.jar"
 OUTDIR="apk-work"
 KEYSTORE="${KEYSTORE_PATH:-/workspace/android-keys/ultra-angelic-release.keystore}"
 KEY_ALIAS="${KEY_ALIAS:-ultraangelic}"
-KEY_PASS="${KEY_PASS:-ultraangelic2026}"
+# The release signing password must come from the environment; never hardcode it here.
+#   export KEY_PASS='your-keystore-password'   then run ./build.sh
+if [ -z "${KEY_PASS:-}" ]; then
+  echo "ERROR: KEY_PASS is not set. Export the release keystore password first, e.g.:" >&2
+  echo "  export KEY_PASS='<your release keystore password>' && ./build.sh" >&2
+  exit 1
+fi
 OUT_APK="releases/Archangel-Ultra-Angelic-v1.1.0.apk"
 
 rm -rf "$OUTDIR"

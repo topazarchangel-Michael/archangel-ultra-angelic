@@ -53,7 +53,10 @@ Archangel Ultra Angelic combines a warm, Bible-centred Christian AI assistant wi
 ## Building the APK Locally
 
 ```bash
+export KEY_PASS='<your release keystore password>'
 ./build.sh
 ```
+
+`KEY_PASS` is required (the build stops with an error if it is unset). Optional overrides: `KEYSTORE_PATH` (release keystore location, default `/workspace/android-keys/ultra-angelic-release.keystore`), `KEY_ALIAS` (default `ultraangelic`), and `ANDROID_HOME`. Never commit the password or the keystore.
 
 Requires Android SDK 35 (`aapt2`, `d8`, `zipalign`, `apksigner`) and JDK 17. Output is written to `releases/Archangel-Ultra-Angelic-v1.1.0.apk`.
